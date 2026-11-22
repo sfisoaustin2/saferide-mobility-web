@@ -17,6 +17,7 @@
     <!-- Firebase SDK CDNs -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <!-- QR Code Library CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     
@@ -524,28 +525,53 @@
             measurementId: "G-P5Y565XLTS"
         };
         firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
         const db = firebase.database();
 
         let adminMap = null;
         let adminMarkers = {};
         window.adminDrivers = [];
         window.rawSOSAlerts = {};
+        let adminListenersStarted = false;
 
-        /* Lock Portal: Overwrites browser HTTP Basic Auth cache and exits to homepage */
+        /* Lock Portal: Signs out of Firebase Auth and clears HTTP Basic Auth cache */
         function lockPortal() {
-            fetch('/admin.html', {
-                headers: { 'Authorization': 'Basic ' + btoa('logout:logout') }
-            }).finally(() => {
-                window.location.href = '/';
+            auth.signOut().finally(() => {
+                fetch('/admin.html', {
+                    headers: { 'Authorization': 'Basic ' + btoa('logout:logout') }
+                }).finally(() => {
+                    window.location.href = '/';
+                });
             });
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             initAdminMap();
-            listenToFirebaseDrivers();
-            listenToFirebaseSOS();
-            listenToFirebaseArchives();
             loadMasterPSIRA();
+
+            auth.onAuthStateChanged(async (user) => {
+                if (!user) {
+                    try {
+                        const email = prompt("Enter Admin Email:");
+                        const password = prompt("Enter Admin Password:");
+                        if (!email || !password) {
+                            alert("Admin sign-in is required to access live control room data.");
+                            return;
+                        }
+                        await auth.signInWithEmailAndPassword(email.trim(), password);
+                    } catch (err) {
+                        alert("Sign-in failed: " + err.message);
+                        return;
+                    }
+                }
+
+                if (!adminListenersStarted) {
+                    adminListenersStarted = true;
+                    listenToFirebaseDrivers();
+                    listenToFirebaseSOS();
+                    listenToFirebaseArchives();
+                }
+            });
         });
 
         function saveMasterPSIRA() {
@@ -762,7 +788,6 @@
             let html = '';
             window.adminDrivers.forEach(d => {
                 const cleanPhone = (d.phone || '').replace(/[^0-9+]/g, '');
-                // Correctly mapping protection tier from Firebase data node
                 const driverTier = d.tier || d.protectionTier || 'Standard EVO7B (R300/mo)';
 
                 html += `
@@ -899,4 +924,4 @@
         function refreshAdminData() { listenToFirebaseDrivers(); listenToFirebaseArchives(); alert('Control room re-synced!'); }
     </script>
 </body>
-</html>s
+</html>
