@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Prevent Search Engine Indexing -->
     <meta name="robots" content="noindex, nofollow">
-    <!-- Content Security Policy: Whitelisting Paystack API and Firebase Realtime Database -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https:; connect-src 'self' https://*.paystack.co https://api.paystack.co https://saferide-mobility-c545a-default-rtdb.europe-west1.firebasedatabase.app wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; img-src 'self' data: https:;">
+    <!-- Content Security Policy: Whitelisting Paystack API, Leaflet, and Firebase Realtime Database -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https:; connect-src 'self' https://*.paystack.co https://api.paystack.co https://*.firebasedatabase.app wss://*.firebasedatabase.app wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; img-src 'self' data: https:;">
     <title>SafeRide Mobility - Admin Control Room</title>
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="192x192" href="/logo.png">
@@ -145,7 +145,7 @@
             gap: 14px;
         }
 
-        .card-heading { font-size: 1.1rem; font-weight: 800; color: #ffffff; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .card-heading { font-size: 1.1rem; font-weight: 800; color: #ffffff; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
         #admin-satellite-map {
             width: 100%;
@@ -233,7 +233,6 @@
             width: 100%;
         }
 
-        /* Modal styling with high z-index to stay above Leaflet map */
         .modal {
             display: none;
             position: fixed;
@@ -338,11 +337,14 @@
         <div class="content-card">
             <div class="card-heading">
                 <span>🛰️ Live Fleet Satellite Radar</span>
-                <span style="font-size: 0.72rem; color: var(--accent-green);">● Real-Time Sync</span>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <button type="button" class="action-btn" style="padding: 4px 10px; font-size: 0.72rem;" onclick="centerMapOnActiveFleet()">🎯 Center Fleet</button>
+                    <span id="map-sync-status" style="font-size: 0.72rem; color: var(--accent-green);">● Real-Time Sync</span>
+                </div>
             </div>
             <div id="admin-satellite-map"></div>
             <div style="font-size: 0.78rem; color: var(--text-sub);">
-                Displays live GPS positions of independent Bolt, Uber, and Maxim drivers across Mbombela.
+                Displays live GPS positions of independent Bolt, Uber, and Maxim drivers across Mbombela. Pins update automatically as coordinates change and clear if a driver record is removed.
             </div>
         </div>
 
@@ -534,7 +536,6 @@
         window.rawSOSAlerts = {};
         let adminListenersStarted = false;
 
-        /* Lock Portal: Signs out of Firebase Auth and clears HTTP Basic Auth cache */
         function lockPortal() {
             auth.signOut().finally(() => {
                 fetch('/admin.html', {
@@ -597,16 +598,59 @@
             }
         }
 
+        function clearAllDriverMarkers() {
+            if (!adminMap) return;
+            Object.keys(adminMarkers).forEach((id) => {
+                adminMap.removeLayer(adminMarkers[id]);
+                delete adminMarkers[id];
+            });
+        }
+
+        function centerMapOnActiveFleet() {
+            if (!adminMap) return;
+            adminMap.invalidateSize();
+            const coords = [];
+            window.adminDrivers.forEach((d) => {
+                const lat = Number(d.lat);
+                const lng = Number(d.lng);
+                if (Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0)) {
+                    coords.push([lat, lng]);
+                }
+            });
+            if (coords.length === 1) {
+                adminMap.setView(coords[0], 15);
+            } else if (coords.length > 1) {
+                adminMap.fitBounds(coords, { padding: [30, 30], maxZoom: 16 });
+            } else {
+                adminMap.setView([-25.4753, 30.9694], 14);
+            }
+        }
+
+        function formatLastSeen(ts) {
+            if (!ts) return 'No ping timestamp';
+            const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
+            if (diffSec < 60) return `${diffSec}s ago`;
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin}m ago`;
+            const diffHrs = Math.floor(diffMin / 60);
+            return `${diffHrs}h ago`;
+        }
+
         function listenToFirebaseDrivers() {
             db.ref('drivers').on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (!data) {
+                    window.adminDrivers = [];
+                    clearAllDriverMarkers();
                     document.getElementById('admin-drivers-tbody').innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-sub);">No active drivers connected yet.</td></tr>`;
                     document.getElementById('stat-total-drivers').innerText = "0";
                     return;
                 }
 
-                window.adminDrivers = Object.values(data);
+                window.adminDrivers = Object.entries(data).map(([key, val]) => ({
+                    ...(val || {}),
+                    driverId: (val && val.driverId) ? val.driverId : key
+                }));
                 document.getElementById('stat-total-drivers').innerText = window.adminDrivers.length;
 
                 renderAdminDriversTable();
@@ -618,6 +662,7 @@
             db.ref('sos_alerts').on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (!data) {
+                    window.rawSOSAlerts = {};
                     document.getElementById('admin-sos-tbody').innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-sub);">No active emergency alerts recorded. System secure.</td></tr>`;
                     document.getElementById('stat-incidents').innerText = "0";
                     document.getElementById('stat-incidents').style.color = "var(--accent-green)";
@@ -645,7 +690,6 @@
             });
         }
 
-        /* One-Click Cleanup Function to Delete All Active SOS Nodes */
         function clearAllActiveSOS() {
             if (confirm("Are you sure you want to clear and delete ALL active SOS alerts from the control desk?")) {
                 db.ref('sos_alerts').remove((error) => {
@@ -789,12 +833,13 @@
             window.adminDrivers.forEach(d => {
                 const cleanPhone = (d.phone || '').replace(/[^0-9+]/g, '');
                 const driverTier = d.tier || d.protectionTier || 'Standard EVO7B (R300/mo)';
+                const lastSeenText = formatLastSeen(d.lastUpdated);
 
                 html += `
                     <tr>
                         <td>
                             <strong>${d.name || 'Driver'}</strong><br>
-                            <span style="font-size: 0.72rem; color: var(--text-sub);">${d.driverId}</span>
+                            <span style="font-size: 0.72rem; color: var(--text-sub);">${d.driverId} • ${lastSeenText}</span>
                         </td>
                         <td>
                             ${d.platform || 'Bolt'} [${d.plate || 'N/A'}]<br>
@@ -904,24 +949,52 @@
 
         function updateAdminMapMarkers() {
             if (!adminMap) return;
+            adminMap.invalidateSize();
 
-            window.adminDrivers.forEach(d => {
-                if (d.lat && d.lng) {
-                    const driverTier = d.tier || d.protectionTier || 'Standard';
-                    const popupContent = `<b>${d.name}</b><br>ID: ${d.driverId}<br>Plate: ${d.plate}<br>Tier: ${driverTier}`;
-                    
-                    if (adminMarkers[d.driverId]) {
-                        adminMarkers[d.driverId].setLatLng([d.lat, d.lng]).setPopupContent(popupContent);
-                    } else {
-                        const marker = L.marker([d.lat, d.lng]).addTo(adminMap).bindPopup(popupContent);
-                        adminMarkers[d.driverId] = marker;
-                    }
+            const activeDriverIds = new Set();
+
+            window.adminDrivers.forEach((d) => {
+                const lat = Number(d.lat);
+                const lng = Number(d.lng);
+                if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) {
+                    return;
+                }
+
+                const id = d.driverId;
+                activeDriverIds.add(id);
+
+                const driverTier = d.tier || d.protectionTier || 'Standard';
+                const lastSeenText = formatLastSeen(d.lastUpdated);
+                const popupContent = `<b>${d.name || 'Driver'}</b><br>ID: ${id}<br>Plate: ${d.plate || 'N/A'}<br>Tier: ${driverTier}<br>Updated: ${lastSeenText}`;
+
+                if (adminMarkers[id]) {
+                    adminMarkers[id].setLatLng([lat, lng]).setPopupContent(popupContent);
+                } else {
+                    const marker = L.marker([lat, lng]).addTo(adminMap).bindPopup(popupContent);
+                    adminMarkers[id] = marker;
                 }
             });
+
+            Object.keys(adminMarkers).forEach((id) => {
+                if (!activeDriverIds.has(id)) {
+                    adminMap.removeLayer(adminMarkers[id]);
+                    delete adminMarkers[id];
+                }
+            });
+
+            const syncEl = document.getElementById('map-sync-status');
+            if (syncEl) {
+                syncEl.innerText = `● Live (${activeDriverIds.size} GPS)`;
+            }
         }
 
         function dismissSOSAlert() { document.getElementById('sos-emergency-banner').classList.remove('active'); }
-        function refreshAdminData() { listenToFirebaseDrivers(); listenToFirebaseArchives(); alert('Control room re-synced!'); }
+        function refreshAdminData() {
+            if (adminMap) adminMap.invalidateSize();
+            listenToFirebaseDrivers();
+            listenToFirebaseArchives();
+            alert('Control room re-synced!');
+        }
     </script>
 </body>
 </html>
