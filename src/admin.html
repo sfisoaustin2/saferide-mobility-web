@@ -155,6 +155,20 @@
             background: #1a2234;
         }
 
+        .radar-telemetry-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.76rem;
+            color: var(--text-sub);
+        }
+
         .table-container {
             overflow-x: auto;
             max-height: 380px;
@@ -337,12 +351,17 @@
         <div class="content-card">
             <div class="card-heading">
                 <span>🛰️ Live Fleet Satellite Radar</span>
-                <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" id="follow-driver-btn" class="action-btn" style="padding: 4px 10px; font-size: 0.72rem; background: var(--accent-green); color: #000;" onclick="toggleFollowMovingDriver()">📡 Auto-Follow: ON</button>
                     <button type="button" class="action-btn" style="padding: 4px 10px; font-size: 0.72rem;" onclick="centerMapOnActiveFleet()">🎯 Center Fleet</button>
                     <span id="map-sync-status" style="font-size: 0.72rem; color: var(--accent-green);">● Real-Time Sync</span>
                 </div>
             </div>
             <div id="admin-satellite-map"></div>
+            <div class="radar-telemetry-bar">
+                <span id="radar-live-coords">Lat: -- | Lng: -- | Alt: --</span>
+                <span id="radar-last-ping">Last Ping: Waiting for GPS...</span>
+            </div>
             <div style="font-size: 0.78rem; color: var(--text-sub);">
                 Displays live GPS positions of independent Bolt, Uber, and Maxim drivers across Mbombela. Pins update automatically as coordinates change and clear if a driver record is removed.
             </div>
@@ -358,7 +377,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Driver Details</th>
+                            <th>Driver & Live Telemetry</th>
                             <th>Platform & Plate</th>
                             <th>Protection Tier</th>
                             <th>Management Actions</th>
@@ -532,6 +551,8 @@
 
         let adminMap = null;
         let adminMarkers = {};
+        let lastDriverSnapshots = {};
+        let autoFollowMovingDriver = true;
         window.adminDrivers = [];
         window.rawSOSAlerts = {};
         let adminListenersStarted = false;
@@ -598,6 +619,16 @@
             }
         }
 
+        function toggleFollowMovingDriver() {
+            autoFollowMovingDriver = !autoFollowMovingDriver;
+            const btn = document.getElementById('follow-driver-btn');
+            if (btn) {
+                btn.innerText = autoFollowMovingDriver ? '📡 Auto-Follow: ON' : '📡 Auto-Follow: OFF';
+                btn.style.background = autoFollowMovingDriver ? 'var(--accent-green)' : 'var(--bg-card-alt)';
+                btn.style.color = autoFollowMovingDriver ? '#000' : '#fff';
+            }
+        }
+
         function clearAllDriverMarkers() {
             if (!adminMap) return;
             Object.keys(adminMarkers).forEach((id) => {
@@ -618,7 +649,7 @@
                 }
             });
             if (coords.length === 1) {
-                adminMap.setView(coords[0], 15);
+                adminMap.setView(coords[0], 16);
             } else if (coords.length > 1) {
                 adminMap.fitBounds(coords, { padding: [30, 30], maxZoom: 16 });
             } else {
@@ -636,14 +667,54 @@
             return `${diffHrs}h ago`;
         }
 
+        function formatAltitude(d) {
+            const rawAlt = d.alt !== undefined && d.alt !== null ? d.alt : d.altitude;
+            const numAlt = Number(rawAlt);
+            return Number.isFinite(numAlt) ? `${numAlt.toFixed(1)}m` : 'N/A';
+        }
+
+        function focusDriverOnRadar(driverId) {
+            const driver = window.adminDrivers.find((d) => d.driverId === driverId);
+            if (!driver || !adminMap) return;
+            const lat = Number(driver.lat);
+            const lng = Number(driver.lng);
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+            adminMap.invalidateSize();
+            adminMap.setView([lat, lng], 16);
+            if (adminMarkers[driverId]) {
+                adminMarkers[driverId].openPopup();
+            }
+            updateRadarTelemetryReadout(driver);
+        }
+
+        function updateRadarTelemetryReadout(driver) {
+            const coordsEl = document.getElementById('radar-live-coords');
+            const pingEl = document.getElementById('radar-last-ping');
+            if (!driver) return;
+
+            const lat = Number(driver.lat);
+            const lng = Number(driver.lng);
+            const altText = formatAltitude(driver);
+            if (coordsEl && Number.isFinite(lat) && Number.isFinite(lng)) {
+                coordsEl.innerText = `${driver.name || driver.driverId}: Lat ${lat.toFixed(6)}, Lng ${lng.toFixed(6)} | Alt ${altText}`;
+            }
+            if (pingEl) {
+                pingEl.innerText = `Last Ping: ${formatLastSeen(driver.lastUpdated)}`;
+            }
+        }
+
         function listenToFirebaseDrivers() {
             db.ref('drivers').on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (!data) {
                     window.adminDrivers = [];
+                    lastDriverSnapshots = {};
                     clearAllDriverMarkers();
                     document.getElementById('admin-drivers-tbody').innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-sub);">No active drivers connected yet.</td></tr>`;
                     document.getElementById('stat-total-drivers').innerText = "0";
+                    document.getElementById('radar-live-coords').innerText = "Lat: -- | Lng: -- | Alt: --";
+                    document.getElementById('radar-last-ping').innerText = "Last Ping: No drivers";
                     return;
                 }
 
@@ -834,12 +905,18 @@
                 const cleanPhone = (d.phone || '').replace(/[^0-9+]/g, '');
                 const driverTier = d.tier || d.protectionTier || 'Standard EVO7B (R300/mo)';
                 const lastSeenText = formatLastSeen(d.lastUpdated);
+                const lat = Number(d.lat);
+                const lng = Number(d.lng);
+                const coordsLine = (Number.isFinite(lat) && Number.isFinite(lng))
+                    ? `Lat: ${lat.toFixed(5)}, Lng: ${lng.toFixed(5)} | Alt: ${formatAltitude(d)}`
+                    : 'No GPS coordinates yet';
 
                 html += `
                     <tr>
                         <td>
                             <strong>${d.name || 'Driver'}</strong><br>
-                            <span style="font-size: 0.72rem; color: var(--text-sub);">${d.driverId} • ${lastSeenText}</span>
+                            <span style="font-size: 0.72rem; color: var(--text-sub);">${d.driverId} • ${lastSeenText}</span><br>
+                            <span style="font-size: 0.7rem; color: var(--accent-blue);">${coordsLine}</span>
                         </td>
                         <td>
                             ${d.platform || 'Bolt'} [${d.plate || 'N/A'}]<br>
@@ -851,6 +928,9 @@
                         </td>
                         <td>
                             <div class="management-toolbar">
+                                <button class="action-btn" style="background: var(--accent-blue); color: #fff;" onclick="focusDriverOnRadar('${d.driverId}')">
+                                    📍 Locate
+                                </button>
                                 <button class="action-btn" style="background: var(--accent-amber); color: #000;" onclick="showAdminQRCode('${d.driverId}', '${d.name || 'Driver'}', '${d.plate || 'N/A'}')">
                                     🖨️ QR Badge
                                 </button>
@@ -952,6 +1032,9 @@
             adminMap.invalidateSize();
 
             const activeDriverIds = new Set();
+            const nextSnapshots = {};
+            let mostRecentDriver = null;
+            let movedDriverCoord = null;
 
             window.adminDrivers.forEach((d) => {
                 const lat = Number(d.lat);
@@ -962,10 +1045,28 @@
 
                 const id = d.driverId;
                 activeDriverIds.add(id);
+                nextSnapshots[id] = {
+                    lat,
+                    lng,
+                    lastUpdated: Number(d.lastUpdated || 0)
+                };
+
+                if (!mostRecentDriver || Number(d.lastUpdated || 0) >= Number(mostRecentDriver.lastUpdated || 0)) {
+                    mostRecentDriver = d;
+                }
+
+                const prev = lastDriverSnapshots[id];
+                const coordChanged = prev && (Math.abs(prev.lat - lat) > 1e-7 || Math.abs(prev.lng - lng) > 1e-7);
+                const timestampChanged = prev && prev.lastUpdated !== Number(d.lastUpdated || 0);
+                if (coordChanged || timestampChanged) {
+                    movedDriverCoord = [lat, lng];
+                    updateRadarTelemetryReadout(d);
+                }
 
                 const driverTier = d.tier || d.protectionTier || 'Standard';
                 const lastSeenText = formatLastSeen(d.lastUpdated);
-                const popupContent = `<b>${d.name || 'Driver'}</b><br>ID: ${id}<br>Plate: ${d.plate || 'N/A'}<br>Tier: ${driverTier}<br>Updated: ${lastSeenText}`;
+                const altText = formatAltitude(d);
+                const popupContent = `<b>${d.name || 'Driver'}</b><br>ID: ${id}<br>Plate: ${d.plate || 'N/A'}<br>Tier: ${driverTier}<br>Lat/Lng: ${lat.toFixed(5)}, ${lng.toFixed(5)}<br>Alt: ${altText}<br>Updated: ${lastSeenText}`;
 
                 if (adminMarkers[id]) {
                     adminMarkers[id].setLatLng([lat, lng]).setPopupContent(popupContent);
@@ -982,6 +1083,16 @@
                 }
             });
 
+            lastDriverSnapshots = nextSnapshots;
+
+            if (mostRecentDriver && !movedDriverCoord) {
+                updateRadarTelemetryReadout(mostRecentDriver);
+            }
+
+            if (autoFollowMovingDriver && movedDriverCoord) {
+                adminMap.panTo(movedDriverCoord, { animate: true });
+            }
+
             const syncEl = document.getElementById('map-sync-status');
             if (syncEl) {
                 syncEl.innerText = `● Live (${activeDriverIds.size} GPS)`;
@@ -997,4 +1108,4 @@
         }
     </script>
 </body>
-</html>
+</html>s
