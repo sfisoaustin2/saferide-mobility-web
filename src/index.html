@@ -323,44 +323,6 @@
             flex-direction: column;
             gap: 4px;
         }
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        .kpi-box {
-            background: var(--bg-card-alt);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .kpi-label {
-            font-size: 0.7rem;
-            color: var(--text-sub);
-            font-weight: 600;
-        }
-        .kpi-value {
-            font-size: 1.05rem;
-            font-weight: 900;
-            color: #ffffff;
-        }
-        .progress-track {
-            width: 100%;
-            height: 10px;
-            background: var(--bg-card-alt);
-            border-radius: 999px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-        }
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--accent-amber), var(--accent-green));
-            transition: width 0.3s ease;
-        }
         .contact-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -429,28 +391,6 @@
             cursor: pointer; 
             padding: 0 4px;
         }
-        @media print {
-            header, nav, .drawer-overlay, .drawer-menu, .popia-footer, #popia-cookie-banner, .modal, .no-print {
-                display: none !important;
-            }
-            body {
-                max-width: 100%;
-                border: none;
-                background: #ffffff;
-                color: #000000;
-            }
-            main {
-                padding: 0;
-            }
-            .content-card, .kpi-box, .trip-item {
-                background: #ffffff;
-                color: #000000;
-                border: 1px solid #cccccc;
-            }
-            .kpi-value, .card-heading {
-                color: #000000;
-            }
-        }
     </style>
 </head>
 <body>
@@ -471,7 +411,7 @@
         <div style="display: flex; align-items: center; gap: 8px;">
             <div class="status-badge">
                 <div class="status-dot"></div>
-                <span>Active</span>
+                <span id="header-gps-status">Active</span>
             </div>
         </div>
     </header>
@@ -495,8 +435,7 @@
         <a class="drawer-link" onclick="openDrawerTab('tab-passengers')">🔍 Passenger Scanner & SOS</a>
         <div class="drawer-section-title" style="margin-top: 18px;">Quick Actions</div>
         <a class="drawer-link" onclick="shareLiveTripWhatsApp(); toggleDrawer();">📲 Share Live Trip via WhatsApp</a>
-        <a class="drawer-link" onclick="generateShiftReportCard(); toggleDrawer();">📊 Share Monthly Report Card</a>
-        <a class="drawer-link" onclick="printMonthlyReportCard(); toggleDrawer();">🖨️ Print / Save Report Card</a>
+        <a class="drawer-link" onclick="generateShiftReportCard(); toggleDrawer();">📊 Export Shift Report Card</a>
         <a class="drawer-link" onclick="showQRCode(); toggleDrawer();">💳 Show Driver QR Badge</a>
         <a class="drawer-link" onclick="triggerPWAInstall()">📱 Install PWA App</a>
         <a class="drawer-link" onclick="openPrivacyModal(); toggleDrawer();">🔒 POPIA Privacy Policy</a>
@@ -535,7 +474,6 @@
                 <button class="action-btn" style="width: auto; padding: 8px 14px; font-size: 0.8rem; background: var(--accent-blue); color: white;" onclick="shareLiveTripWhatsApp()">📲 Share</button>
             </div>
         </div>
-
         <!-- 2. ABOUT US & CORE VALUES TAB -->
         <div id="tab-about" class="tab-section">
             <div class="content-card">
@@ -562,7 +500,6 @@
                 </div>
             </div>
         </div>
-
         <!-- 3. DRIVER PROFILE TAB -->
         <div id="tab-profile" class="tab-section">
             <div class="shift-bar">
@@ -590,67 +527,11 @@
                     <button class="action-btn" style="padding: 4px 10px; font-size: 0.7rem; width: auto;" onclick="connectBLEHardwareButton()">Pair Button</button>
                 </div>
             </div>
-
-            <!-- MONTHLY REPORT CARD & EARNINGS PROGRESS -->
-            <div id="monthly-report-card" class="content-card" style="background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.35);">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
-                    <div class="card-heading" style="color: var(--accent-green); border: none; padding: 0;">📊 Monthly Report Card</div>
-                    <input type="month" id="report-month-picker" class="shift-select" onchange="onReportMonthChange()">
-                </div>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--text-sub);">
-                    <span id="report-driver-badge">Driver: Not Saved</span>
-                    <span id="report-month-comparison">vs Prev Month: —</span>
-                </div>
-
-                <div class="kpi-grid">
-                    <div class="kpi-box">
-                        <span class="kpi-label">Net Earnings (Take-Home)</span>
-                        <span id="kpi-net-earnings" class="kpi-value" style="color: var(--accent-green);">R0.00</span>
-                    </div>
-                    <div class="kpi-box">
-                        <span class="kpi-label">Gross Made / Expenses</span>
-                        <span id="kpi-gross-expenses" class="kpi-value" style="font-size: 0.9rem;">R0 / R0</span>
-                    </div>
-                    <div class="kpi-box">
-                        <span class="kpi-label">Trips & Hours Logged</span>
-                        <span id="kpi-trips-hours" class="kpi-value" style="font-size: 0.9rem;">0 trips • 0h</span>
-                    </div>
-                    <div class="kpi-box">
-                        <span class="kpi-label">Avg Net Rate</span>
-                        <span id="kpi-hourly-rate" class="kpi-value" style="font-size: 0.9rem; color: var(--accent-amber);">R0/hr</span>
-                    </div>
-                </div>
-
-                <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 2px;">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700;">
-                        <span>Monthly Goal Progress</span>
-                        <span id="report-goal-text" style="color: var(--accent-amber);">R0 / R15,000 (0%)</span>
-                    </div>
-                    <div class="progress-track">
-                        <div id="report-goal-bar" class="progress-fill"></div>
-                    </div>
-                    <div class="form-group no-print" style="margin-bottom: 0; margin-top: 6px;">
-                        <label style="font-size: 0.72rem;">Monthly Target (ZAR)</label>
-                        <input type="number" id="report-monthly-goal" class="form-control" value="15000" min="1000" step="500" onchange="saveMonthlyGoal()">
-                    </div>
-                </div>
-
-                <div class="no-print" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
-                    <button class="action-btn" style="background: var(--accent-green); color: #052e16; font-size: 0.8rem; padding: 10px;" onclick="generateShiftReportCard()">📲 Share Report</button>
-                    <button class="action-btn" style="background: var(--bg-card-alt); color: #ffffff; border: 1px solid var(--border-color); font-size: 0.8rem; padding: 10px;" onclick="printMonthlyReportCard()">🖨️ Save / Print PDF</button>
-                </div>
-            </div>
-
             <!-- TRIP RECORDER & LOGGING SECTION -->
-            <div class="content-card no-print" style="background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.3);">
+            <div class="content-card" style="background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.3);">
                 <div class="card-heading" style="color: var(--accent-amber);">🚖 Driver Trip Recorder & History Logger</div>
-                <div class="card-text">Log trip or shift details to update your stored monthly report card and progress tracker.</div>
+                <div class="card-text">Log trip details to save your shift history and build an audit record for security verification.</div>
                 
-                <div class="form-group">
-                    <label>Trip / Shift Date</label>
-                    <input type="date" id="trip-date" class="form-control">
-                </div>
                 <div class="form-group">
                     <label>Pickup Location</label>
                     <input type="text" id="trip-pickup" class="form-control" placeholder="e.g. Mbombela CBD Plaza">
@@ -666,34 +547,26 @@
                     </div>
                     <div class="form-group">
                         <label>Fare Amount (ZAR)</label>
-                        <input type="number" id="trip-fare" class="form-control" placeholder="120" min="0" step="any">
+                        <input type="number" id="trip-fare" class="form-control" placeholder="R120">
                     </div>
                 </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                    <div class="form-group">
-                        <label>Fuel / Expense (ZAR)</label>
-                        <input type="number" id="trip-expense" class="form-control" placeholder="0" min="0" step="any">
-                    </div>
-                    <div class="form-group">
-                        <label>Hours Logged</label>
-                        <input type="number" id="trip-hours" class="form-control" placeholder="0.5" min="0" step="0.1">
-                    </div>
-                </div>
-                <button class="action-btn" style="background: var(--accent-amber); color: black;" onclick="saveTripRecord()">💾 Log Trip & Update Report Card</button>
-                <div style="margin-top: 10px; font-size: 0.8rem; font-weight: 700; color: white;">Logged Trips for Selected Month:</div>
+                <button class="action-btn" style="background: var(--accent-amber); color: black;" onclick="saveTripRecord()">💾 Log Trip Record</button>
+                <div style="margin-top: 10px; font-size: 0.8rem; font-weight: 700; color: white;">Recent Saved Trips:</div>
                 <div id="trip-history-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;">
-                    <div style="font-size: 0.75rem; color: var(--text-sub); text-align: center;">No trip logs recorded for this month yet.</div>
+                    <div style="font-size: 0.75rem; color: var(--text-sub); text-align: center;">No trip logs recorded for this shift yet.</div>
                 </div>
             </div>
-
-            <div class="map-wrapper no-print">
+            <div class="content-card" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3);">
+                <div class="card-heading" style="color: var(--accent-green);">📊 Shift Security Report Card</div>
+                <button class="action-btn" style="background: var(--accent-green); color: white; font-weight: 900;" onclick="generateShiftReportCard()">📋 Generate & Share Report</button>
+            </div>
+            <div class="map-wrapper">
                 <h3 style="color:#ffffff; font-size: 0.95rem;">Mbombela Satellite Map</h3>
                 <div id="live-satellite-map"></div>
                 <div id="live-coords-box" style="font-size: 0.75rem; color: var(--accent-amber); font-weight: 700; text-align: center;">Locating fix...</div>
                 <button class="action-btn" style="margin-top: 6px; background: rgba(16,185,129,0.15); color: var(--accent-green); border: 1px solid rgba(16,185,129,0.3);" onclick="startLiveGPSNavigation()">📍 Route to My Live GPS</button>
             </div>
-
-            <div class="content-card no-print">
+            <div class="content-card">
                 <div class="card-heading">Driver Profile & Vehicle Information</div>
                 
                 <!-- LIVE CAMERA-ONLY SELFIE SECTION -->
@@ -742,8 +615,7 @@
                 </div>
                 <button class="action-btn" onclick="saveDriverRegistration()">Save Profile & Sync</button>
             </div>
-
-            <div class="content-card no-print" style="background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.2);">
+            <div class="content-card" style="background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.2);">
                 <div class="card-heading" style="color: var(--accent-blue);">💳 Paystack Secure Subscription</div>
                 <div class="card-text">Securely activate your monthly recurring driver subscription via Paystack checkout.</div>
                 
@@ -761,7 +633,6 @@
                 </button>
             </div>
         </div>
-
         <!-- 4. CONTACT DETAILS TAB -->
         <div id="tab-contact" class="tab-section">
             <div class="content-card" style="text-align: center; padding: 24px 16px;">
@@ -799,7 +670,6 @@
                 </div>
             </div>
         </div>
-
         <!-- 5. PASSENGERS SCANNER TAB -->
         <div id="tab-passengers" class="tab-section">
             <div class="content-card" style="background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.3);">
@@ -824,7 +694,6 @@
             </div>
         </div>
     </main>
-
     <div class="popia-footer">
         <p>© 2026 SafeRide Mobility (Pty) Ltd. All rights reserved.</p>
         <p style="margin-top: 4px;">
@@ -832,7 +701,6 @@
             <button type="button" onclick="openTermsModal()">Terms of Service</button>
         </p>
     </div>
-
     <div id="popia-cookie-banner" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; background-color: #111827; color: #f3f4f6; padding: 14px 16px; z-index: 9999; border-top: 2px solid #f59e0b; box-shadow: 0 -4px 15px rgba(0,0,0,0.8); font-size: 0.8rem;">
         <div style="max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;">
             <p style="margin: 0; line-height: 1.4;">
@@ -844,13 +712,11 @@
             </div>
         </div>
     </div>
-
     <div id="countdown-box" class="overlay-screen" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:200; justify-content:center; align-items:center; flex-direction:column; gap:12px;">
         <div style="font-size:0.85rem; font-weight:700; color:white;" id="countdown-title">DISPATCHING SOS IN</div>
         <div id="countdown-num" style="font-size:3.5rem; font-weight:900; color:var(--accent-red);">5</div>
         <button class="action-btn" style="background:var(--bg-card-alt); color:white; width:200px;" onclick="cancelCountdown()">CANCEL ALERT</button>
     </div>
-
     <div id="qr-modal" class="modal">
         <div class="modal-content">
             <h3 style="color:#ffffff;">Driver Verification Badge</h3>
@@ -860,7 +726,6 @@
             <button class="close-btn" onclick="closeQRCode()">Close Badge</button>
         </div>
     </div>
-
     <div id="privacy-modal" class="modal">
         <div class="modal-content" style="text-align: left;">
             <h3 style="color: var(--accent-amber); margin-bottom: 10px;">🔒 POPIA Privacy Policy</h3>
@@ -873,7 +738,6 @@
             <button class="close-btn" onclick="closePrivacyModal()">Close Privacy Notice</button>
         </div>
     </div>
-
     <div id="terms-modal" class="modal">
         <div class="modal-content" style="text-align: left;">
             <h3 style="color: var(--accent-amber); margin-bottom: 10px;">📄 Terms of Service</h3>
@@ -886,7 +750,6 @@
             <button class="close-btn" onclick="closeTermsModal()">Close Terms</button>
         </div>
     </div>
-
     <nav>
         <button class="nav-item active" onclick="switchTab('tab-home', this)"><span>Home</span></button>
         <button class="nav-item" onclick="switchTab('tab-about', this)"><span>About</span></button>
@@ -894,7 +757,6 @@
         <button class="nav-item" onclick="switchTab('tab-contact', this)"><span>Contact</span></button>
         <button class="nav-item" onclick="switchTab('tab-passengers', this)"><span>Passengers</span></button>
     </nav>
-
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyBPzlK3G-EK7vUjFAK8Qq0GR-reoMFvLqs",
@@ -908,9 +770,9 @@
         };
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
-
         let currentLat = -25.4753;
         let currentLng = 30.9694;
+        let gpsWatchId = null;
         let countdownTimer = null;
         let countdownVal = 5;
         let isSosLocked = false;
@@ -922,184 +784,21 @@
         let deferredPrompt = null;
         let liveCameraStream = null;
         let capturedSelfieBase64 = '';
-        let selectedMonthKey = getCurrentMonthKey();
 
         document.addEventListener('DOMContentLoaded', () => {
-            initDefaultDateAndMonthInputs();
             loadDriverRegistration();
             startLiveGPSWatch();
             registerServiceWorker();
-            renderMonthlyReportCard();
             renderTripHistory();
             checkPopiaConsent();
             checkUrlPaymentReturn();
         });
 
-        function getTodayDateString() {
-            const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const d = String(now.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function getCurrentMonthKey() {
-            return getTodayDateString().slice(0, 7);
-        }
-
-        function getPreviousMonthKey(monthKey) {
-            const [yStr, mStr] = monthKey.split('-');
-            let y = Number(yStr);
-            let m = Number(mStr) - 1;
-            if (m < 1) {
-                m = 12;
-                y -= 1;
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                startLiveGPSWatch();
             }
-            return `${y}-${String(m).padStart(2, '0')}`;
-        }
-
-        function initDefaultDateAndMonthInputs() {
-            const todayStr = getTodayDateString();
-            const monthStr = getCurrentMonthKey();
-            const tripDateEl = document.getElementById('trip-date');
-            const monthPickerEl = document.getElementById('report-month-picker');
-            const goalEl = document.getElementById('report-monthly-goal');
-
-            if (tripDateEl && !tripDateEl.value) tripDateEl.value = todayStr;
-            if (monthPickerEl) monthPickerEl.value = monthStr;
-            if (goalEl) {
-                const savedGoal = Number(localStorage.getItem('saferide_monthly_goal') || 15000);
-                goalEl.value = savedGoal > 0 ? savedGoal : 15000;
-            }
-            selectedMonthKey = monthStr;
-        }
-
-        function getMonthlyReportsStore() {
-            return JSON.parse(localStorage.getItem('saferide_monthly_reports') || '{}');
-        }
-
-        function saveMonthlyReportsStore(store) {
-            localStorage.setItem('saferide_monthly_reports', JSON.stringify(store));
-        }
-
-        function syncMonthlyReportToFirebase(monthKey, reportData) {
-            const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
-            if (!profile.driverId) return;
-            db.ref(`driver_reports/${profile.driverId}/${monthKey}`).set({
-                ...reportData,
-                driverId: profile.driverId,
-                driverName: profile.name || 'Driver',
-                plate: profile.plate || 'N/A',
-                updatedAt: Date.now()
-            }).catch(() => {});
-        }
-
-        function loadRemoteMonthlyReportIfAvailable(monthKey) {
-            const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
-            if (!profile.driverId) return;
-            db.ref(`driver_reports/${profile.driverId}/${monthKey}`).once('value', (snap) => {
-                if (!snap.exists()) return;
-                const remote = snap.val();
-                const store = getMonthlyReportsStore();
-                const local = store[monthKey];
-                const remoteUpdated = Number(remote.updatedAt || 0);
-                const localUpdated = Number((local && local.updatedAt) || 0);
-                if (remoteUpdated >= localUpdated) {
-                    store[monthKey] = {
-                        totalGross: Number(remote.totalGross || 0),
-                        totalExpenses: Number(remote.totalExpenses || 0),
-                        totalNet: Number(remote.totalNet || 0),
-                        totalTrips: Number(remote.totalTrips || 0),
-                        totalHours: Number(remote.totalHours || 0),
-                        trips: Array.isArray(remote.trips) ? remote.trips : [],
-                        updatedAt: remoteUpdated
-                    };
-                    saveMonthlyReportsStore(store);
-                    renderMonthlyReportCard();
-                    renderTripHistory();
-                }
-            }).catch(() => {});
-        }
-
-        function onReportMonthChange() {
-            const picker = document.getElementById('report-month-picker');
-            selectedMonthKey = (picker && picker.value) ? picker.value : getCurrentMonthKey();
-            loadRemoteMonthlyReportIfAvailable(selectedMonthKey);
-            renderMonthlyReportCard();
-            renderTripHistory();
-        }
-
-        function saveMonthlyGoal() {
-            const goalInput = document.getElementById('report-monthly-goal');
-            const goalVal = Math.max(1000, Number(goalInput ? goalInput.value : 15000) || 15000);
-            localStorage.setItem('saferide_monthly_goal', String(goalVal));
-            renderMonthlyReportCard();
-        }
-
-        function formatZar(amount) {
-            const num = Number(amount || 0);
-            return 'R' + num.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-
-        function renderMonthlyReportCard() {
-            const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
-            const store = getMonthlyReportsStore();
-            const current = store[selectedMonthKey] || {
-                totalGross: 0,
-                totalExpenses: 0,
-                totalNet: 0,
-                totalTrips: 0,
-                totalHours: 0,
-                trips: []
-            };
-            const prevKey = getPreviousMonthKey(selectedMonthKey);
-            const prev = store[prevKey] || { totalNet: 0 };
-            const goal = Math.max(1000, Number(localStorage.getItem('saferide_monthly_goal') || 15000) || 15000);
-
-            const net = Number(current.totalNet || 0);
-            const gross = Number(current.totalGross || 0);
-            const expenses = Number(current.totalExpenses || 0);
-            const tripsCount = Number(current.totalTrips || 0);
-            const hours = Number(current.totalHours || 0);
-            const hourlyRate = hours > 0 ? net / hours : 0;
-            const goalPct = Math.min(100, Math.round((net / goal) * 100));
-
-            const badgeEl = document.getElementById('report-driver-badge');
-            const compEl = document.getElementById('report-month-comparison');
-            const netEl = document.getElementById('kpi-net-earnings');
-            const grossExpEl = document.getElementById('kpi-gross-expenses');
-            const tripsHoursEl = document.getElementById('kpi-trips-hours');
-            const rateEl = document.getElementById('kpi-hourly-rate');
-            const goalTextEl = document.getElementById('report-goal-text');
-            const goalBarEl = document.getElementById('report-goal-bar');
-
-            if (badgeEl) {
-                badgeEl.innerText = `${selectedMonthKey} • ${profile.name || 'Driver'} (${profile.driverId || 'Unsynced'})`;
-            }
-            if (netEl) netEl.innerText = formatZar(net);
-            if (grossExpEl) grossExpEl.innerText = `R${Math.round(gross)} / R${Math.round(expenses)}`;
-            if (tripsHoursEl) tripsHoursEl.innerText = `${tripsCount} trips • ${hours.toFixed(1)}h`;
-            if (rateEl) rateEl.innerText = `R${Math.round(hourlyRate)}/hr`;
-            if (goalTextEl) {
-                goalTextEl.innerText = `${formatZar(net)} / R${goal.toLocaleString('en-ZA')} (${goalPct}%)`;
-            }
-            if (goalBarEl) {
-                goalBarEl.style.width = `${goalPct}%`;
-            }
-
-            if (compEl) {
-                const diff = net - Number(prev.totalNet || 0);
-                if (Number(prev.totalNet || 0) === 0 && net === 0) {
-                    compEl.innerText = `${prevKey}: R0`;
-                } else if (diff >= 0) {
-                    compEl.innerText = `+R${Math.round(diff)} vs ${prevKey}`;
-                    compEl.style.color = 'var(--accent-green)';
-                } else {
-                    compEl.innerText = `-R${Math.round(Math.abs(diff))} vs ${prevKey}`;
-                    compEl.style.color = 'var(--accent-amber)';
-                }
-            }
-        }
+        });
 
         async function startLiveCamera() {
             try {
@@ -1141,7 +840,7 @@
         function closePrivacyModal() { document.getElementById('privacy-modal').style.display = 'none'; }
         function openTermsModal() { document.getElementById('terms-modal').style.display = 'flex'; }
         function closeTermsModal() { document.getElementById('terms-modal').style.display = 'none'; }
-        function openProfileTab() { switchTab('tab-profile', null); }
+        function openProfileTab() { switchTab('tab-profile', document.querySelectorAll('nav .nav-item')[2] || null); }
 
         function checkPopiaConsent() {
             if (!localStorage.getItem("popia_consent")) {
@@ -1180,7 +879,7 @@
             const driverId = profile.driverId;
             if (!driverId) {
                 alert("Please complete and save your Driver Profile first.");
-                switchTab('tab-profile', null);
+                openProfileTab();
                 return;
             }
             db.ref('drivers/' + driverId).once('value', (snapshot) => {
@@ -1189,106 +888,59 @@
                     callbackAction();
                 } else {
                     alert("🔒 Access Restricted: Your SafeRide Driver Subscription is inactive. Please subscribe via Paystack below to unlock shift tracking and SOS protection.");
-                    switchTab('tab-profile', null);
+                    openProfileTab();
                 }
             });
         }
 
         function saveTripRecord() {
             checkDriverSubscription(() => {
-                const tripDateInput = document.getElementById('trip-date').value || getTodayDateString();
-                const pickup = document.getElementById('trip-pickup').value.trim();
-                const dropoff = document.getElementById('trip-dropoff').value.trim();
-                const paxName = document.getElementById('trip-pax-name').value.trim() || 'Passenger';
-                const fare = Math.max(0, Number(document.getElementById('trip-fare').value || 0));
-                const expense = Math.max(0, Number(document.getElementById('trip-expense').value || 0));
-                const hours = Math.max(0, Number(document.getElementById('trip-hours').value || 0));
-                const netFare = fare - expense;
-
+                const pickup = document.getElementById('trip-pickup').value;
+                const dropoff = document.getElementById('trip-dropoff').value;
+                const paxName = document.getElementById('trip-pax-name').value || 'Passenger';
+                const fare = document.getElementById('trip-fare').value || '0';
                 if (!pickup || !dropoff) {
                     alert('Please enter pickup and dropoff locations.');
                     return;
                 }
-
-                const tripMonthKey = tripDateInput.slice(0, 7);
+                const trips = JSON.parse(localStorage.getItem('saferide_trip_logs') || '[]');
                 const newTrip = {
                     id: 'TRIP-' + Date.now(),
-                    date: tripDateInput,
                     pickup: pickup,
                     dropoff: dropoff,
                     paxName: paxName,
                     fare: fare,
-                    expense: expense,
-                    netFare: netFare,
-                    hours: hours,
                     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                 };
-
-                // Update monthly stored report card
-                const store = getMonthlyReportsStore();
-                const existingMonth = store[tripMonthKey] || {
-                    totalGross: 0,
-                    totalExpenses: 0,
-                    totalNet: 0,
-                    totalTrips: 0,
-                    totalHours: 0,
-                    trips: []
-                };
-                existingMonth.trips.unshift(newTrip);
-                existingMonth.totalGross = Number(existingMonth.totalGross || 0) + fare;
-                existingMonth.totalExpenses = Number(existingMonth.totalExpenses || 0) + expense;
-                existingMonth.totalNet = Number(existingMonth.totalNet || 0) + netFare;
-                existingMonth.totalTrips = Number(existingMonth.totalTrips || 0) + 1;
-                existingMonth.totalHours = Number(existingMonth.totalHours || 0) + hours;
-                existingMonth.updatedAt = Date.now();
-                store[tripMonthKey] = existingMonth;
-                saveMonthlyReportsStore(store);
-                syncMonthlyReportToFirebase(tripMonthKey, existingMonth);
-
-                // Keep legacy shift list synced for compatibility
-                const legacyTrips = JSON.parse(localStorage.getItem('saferide_trip_logs') || '[]');
-                legacyTrips.unshift(newTrip);
-                localStorage.setItem('saferide_trip_logs', JSON.stringify(legacyTrips));
-
-                selectedMonthKey = tripMonthKey;
-                const monthPickerEl = document.getElementById('report-month-picker');
-                if (monthPickerEl) monthPickerEl.value = tripMonthKey;
-
+                trips.unshift(newTrip);
+                localStorage.setItem('saferide_trip_logs', JSON.stringify(trips));
                 document.getElementById('trip-pickup').value = '';
                 document.getElementById('trip-dropoff').value = '';
                 document.getElementById('trip-pax-name').value = '';
                 document.getElementById('trip-fare').value = '';
-                document.getElementById('trip-expense').value = '';
-                document.getElementById('trip-hours').value = '';
-
-                renderMonthlyReportCard();
                 renderTripHistory();
-                alert(`✅ Trip saved! Monthly report card updated for ${tripMonthKey}.`);
+                alert('✅ Trip record saved successfully!');
             });
         }
 
         function renderTripHistory() {
             const listContainer = document.getElementById('trip-history-list');
             if (!listContainer) return;
-            const store = getMonthlyReportsStore();
-            const monthData = store[selectedMonthKey];
-            const trips = (monthData && Array.isArray(monthData.trips)) ? monthData.trips : [];
-
+            const trips = JSON.parse(localStorage.getItem('saferide_trip_logs') || '[]');
             if (trips.length === 0) {
-                listContainer.innerHTML = `<div style="font-size: 0.75rem; color: var(--text-sub); text-align: center;">No trip logs recorded for ${selectedMonthKey} yet.</div>`;
+                listContainer.innerHTML = `<div style="font-size: 0.75rem; color: var(--text-sub); text-align: center;">No trip logs recorded for this shift yet.</div>`;
                 return;
             }
             let html = '';
-            trips.slice(0, 8).forEach(t => {
-                const netVal = Number(t.netFare !== undefined ? t.netFare : (Number(t.fare || 0) - Number(t.expense || 0)));
+            trips.slice(0, 5).forEach(t => {
                 html += `
                     <div class="trip-item">
                         <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--accent-amber);">
                             <span>📍 ${t.pickup} ➔ ${t.dropoff}</span>
-                            <span>Net R${Math.round(netVal)}</span>
+                            <span>R${t.fare}</span>
                         </div>
                         <div style="color:var(--text-sub); font-size:0.72rem;">
-                            ${t.date || ''} • Pax: ${t.paxName} • Gross: R${Math.round(t.fare || 0)} • Exp: R${Math.round(t.expense || 0)} • ${t.timestamp || ''}
+                            Pax: ${t.paxName} | Time: ${t.timestamp}
                         </div>
                     </div>
                 `;
@@ -1309,36 +961,14 @@
         function generateShiftReportCard() {
             checkDriverSubscription(() => {
                 const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
-                const store = getMonthlyReportsStore();
-                const current = store[selectedMonthKey] || {
-                    totalGross: 0,
-                    totalExpenses: 0,
-                    totalNet: 0,
-                    totalTrips: 0,
-                    totalHours: 0
-                };
-                const goal = Math.max(1000, Number(localStorage.getItem('saferide_monthly_goal') || 15000) || 15000);
-                const net = Number(current.totalNet || 0);
-                const goalPct = Math.min(100, Math.round((net / goal) * 100));
-
-                const reportText = `📊 *SafeRide Monthly Driver Report Card (${selectedMonthKey})*\n\n` +
-                                   `🚖 *Driver:* ${profile.name || 'Driver'} (${profile.driverId || 'SR-MBE'})\n` +
+                const trips = JSON.parse(localStorage.getItem('saferide_trip_logs') || '[]');
+                const reportText = `📊 *SafeRide Security Shift Report Card*\n\n` +
+                                   `🚖 *Driver:* ${profile.name || 'Sipho'} (${profile.driverId || 'SR-MBE'})\n` +
                                    `🚗 *Vehicle Plate:* ${profile.plate || 'N/A'}\n` +
-                                   `💵 *Net Earnings:* ${formatZar(net)}\n` +
-                                   `📈 *Gross / Expenses:* R${Math.round(current.totalGross || 0)} / R${Math.round(current.totalExpenses || 0)}\n` +
-                                   `🚕 *Trips & Hours:* ${current.totalTrips || 0} trips • ${Number(current.totalHours || 0).toFixed(1)}h\n` +
-                                   `🎯 *Goal Progress:* ${goalPct}% of R${goal.toLocaleString('en-ZA')}\n` +
-                                   `📍 *Region:* Mbombela, Mpumalanga`;
+                                   `📈 *Completed Trips Today:* ${trips.length}\n` +
+                                   `📍 *Last Location:* Mbombela, Mpumalanga`;
                 window.open(`https://wa.me/?text=${encodeURIComponent(reportText)}`, '_blank');
             });
-        }
-
-        function printMonthlyReportCard() {
-            switchTab('tab-profile', null);
-            renderMonthlyReportCard();
-            setTimeout(() => {
-                window.print();
-            }, 150);
         }
 
         function shareLiveTripWhatsApp() {
@@ -1358,24 +988,44 @@
         }
 
         function startLiveGPSWatch() {
-            if (navigator.geolocation) {
-                navigator.geolocation.watchPosition(
-                    (position) => {
-                        currentLat = position.coords.latitude;
-                        currentLng = position.coords.longitude;
-                        if (document.getElementById('location-text')) {
-                            document.getElementById('location-text').innerText = `📍 Live GPS: ${currentLat.toFixed(4)}, ${currentLng.toFixed(4)}`;
-                        }
-                        if (document.getElementById('live-coords-box')) {
-                            document.getElementById('live-coords-box').innerText = `Lat: ${currentLat.toFixed(5)} | Lng: ${currentLng.toFixed(5)}`;
-                        }
-                        if (map && driverMarker) driverMarker.setLatLng([currentLat, currentLng]);
-                        syncDriverToFirebase();
-                    },
-                    (error) => {},
-                    { enableHighAccuracy: true, maximumAge: 5000 }
-                );
+            if (!navigator.geolocation) {
+                if (document.getElementById('location-text')) {
+                    document.getElementById('location-text').innerText = '⚠️ GPS not supported on this browser.';
+                }
+                return;
             }
+
+            if (gpsWatchId !== null) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+            }
+
+            gpsWatchId = navigator.geolocation.watchPosition(
+                (position) => {
+                    const lat = Number(position.coords.latitude);
+                    const lng = Number(position.coords.longitude);
+                    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+                    currentLat = lat;
+                    currentLng = lng;
+
+                    if (document.getElementById('location-text')) {
+                        document.getElementById('location-text').innerText = `📍 Live GPS: ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)}`;
+                    }
+                    if (document.getElementById('live-coords-box')) {
+                        document.getElementById('live-coords-box').innerText = `Lat: ${currentLat.toFixed(5)} | Lng: ${currentLng.toFixed(5)}`;
+                    }
+                    if (map && driverMarker) {
+                        driverMarker.setLatLng([currentLat, currentLng]);
+                    }
+                    syncDriverToFirebase();
+                },
+                (error) => {
+                    if (document.getElementById('location-text')) {
+                        document.getElementById('location-text').innerText = `⚠️ GPS Error (${error.code}): ${error.message}`;
+                    }
+                },
+                { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+            );
         }
 
         function startLiveGPSNavigation() {
@@ -1482,6 +1132,7 @@
             const cleanPhone = driverPhone.replace(/\s+/g, '').replace('+', '');
             const paystackEmail = `driver_${cleanPhone}@saferidemobility.co.za`;
             
+            // Updated with exact live dashboard plan codes from Paystack screenshot
             const subscriptionPlans = {
                 "STANDARD": "PLN_uhz7mwpm753yl6a",
                 "PRO": "PLN_qimhvjmpp7xf6lf",
@@ -1541,7 +1192,7 @@
                 }
                 alert('🎉 Payment successful! Your SafeRide subscription is now ACTIVE.');
                 window.history.replaceState({}, document.title, window.location.pathname);
-                switchTab('tab-profile', null);
+                openProfileTab();
             }
         }
 
@@ -1578,9 +1229,16 @@
                 phone: profile.phone || "+27821234567",
                 plate: profile.plate || "MP 123-456",
                 selfie: profile.selfie || "",
-                lat: currentLat,
-                lng: currentLng,
+                shiftStatus: localStorage.getItem('saferide_shift_status') || 'ONLINE',
+                lat: Number(currentLat),
+                lng: Number(currentLng),
                 lastUpdated: Date.now()
+            }).then(() => {
+                if (document.getElementById('header-gps-status')) {
+                    document.getElementById('header-gps-status').innerText = 'Live GPS';
+                }
+            }).catch((err) => {
+                console.error('Firebase sync error:', err.message);
             });
         }
 
@@ -1611,13 +1269,12 @@
             db.ref('drivers/' + driverId).update({
                 ...profile,
                 subscriptionStatus: existing.subscriptionStatus || 'INACTIVE',
-                lat: currentLat,
-                lng: currentLng,
+                shiftStatus: localStorage.getItem('saferide_shift_status') || 'ONLINE',
+                lat: Number(currentLat),
+                lng: Number(currentLng),
                 lastUpdated: Date.now()
             });
-
-            renderMonthlyReportCard();
-            loadRemoteMonthlyReportIfAvailable(selectedMonthKey);
+            startLiveGPSWatch();
             alert(`Profile & Live Selfie saved successfully! ID: ${driverId}.`);
         }
 
@@ -1627,6 +1284,9 @@
             if (profile.phone && document.getElementById('reg-phone')) document.getElementById('reg-phone').value = profile.phone;
             if (profile.plate && document.getElementById('reg-plate')) document.getElementById('reg-plate').value = profile.plate;
             if (profile.tier && document.getElementById('reg-tier')) document.getElementById('reg-tier').value = profile.tier;
+            if (localStorage.getItem('saferide_shift_status') && document.getElementById('driver-shift-status')) {
+                document.getElementById('driver-shift-status').value = localStorage.getItem('saferide_shift_status');
+            }
             if (profile.selfie && document.getElementById('selfie-preview-img')) {
                 document.getElementById('selfie-preview-img').src = profile.selfie;
                 document.getElementById('selfie-preview-container').style.display = 'block';
@@ -1639,11 +1299,17 @@
 
         function switchTab(tabId, el) {
             document.querySelectorAll('.tab-section').forEach(t => t.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
+            const targetTab = document.getElementById(tabId);
+            if (targetTab) targetTab.classList.add('active');
+
+            if (el) {
+                document.querySelectorAll('nav .nav-item').forEach(item => item.classList.remove('active'));
+                el.classList.add('active');
+            }
+
             if (tabId === 'tab-passengers') { initScanner(); } else { stopScanner(); }
             if (tabId === 'tab-profile') {
-                renderMonthlyReportCard();
-                renderTripHistory();
+                startLiveGPSWatch();
                 setTimeout(() => {
                     if (map) { map.invalidateSize(); map.setView([currentLat, currentLng], 15); }
                     else { initSatelliteMap(); }
@@ -1667,7 +1333,15 @@
 
         function updateShiftStatus() {
             checkDriverSubscription(() => {
-                localStorage.setItem('saferide_shift_status', document.getElementById('driver-shift-status').value);
+                const statusVal = document.getElementById('driver-shift-status').value;
+                localStorage.setItem('saferide_shift_status', statusVal);
+                const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
+                if (profile.driverId) {
+                    db.ref('drivers/' + profile.driverId).update({
+                        shiftStatus: statusVal,
+                        lastUpdated: Date.now()
+                    });
+                }
                 alert('Shift status updated successfully.');
             });
         }
