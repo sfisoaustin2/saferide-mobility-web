@@ -267,6 +267,60 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.8);
         }
 
+        .qr-side-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: #ffffff;
+            color: #111827;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 2px solid var(--accent-amber);
+            margin: 14px auto;
+            max-width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .qr-side-emblem {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-width: 110px;
+            padding-right: 12px;
+            border-right: 1px dashed #cbd5e1;
+        }
+
+        .qr-side-emblem img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+        }
+
+        .qr-side-brand {
+            font-size: 0.82rem;
+            font-weight: 900;
+            color: #090d16;
+            line-height: 1.15;
+        }
+
+        .qr-side-brand span {
+            color: #d97706;
+        }
+
+        .qr-side-seal {
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #047857;
+            background: #d1fae5;
+            padding: 2px 6px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
         .status-pill {
             padding: 3px 8px;
             border-radius: 12px;
@@ -521,9 +575,16 @@
     <div id="admin-qr-modal" class="modal">
         <div class="modal-content" style="text-align: center;">
             <h3 style="color: #ffffff; margin-bottom: 8px;">SafeRide Fleet Vinyl Sticker Badge</h3>
-            <p style="font-size: 0.78rem; color: var(--text-sub); margin-bottom: 12px;">High-resolution QR code linked to live driver verification route.</p>
+            <p style="font-size: 0.78rem; color: var(--text-sub); margin-bottom: 12px;">Official SafeRide Mobility emblem positioned beside the verification QR code.</p>
             
-            <div id="admin-qrcode-canvas" style="margin: 16px auto; padding: 14px; background: white; border-radius: 12px; display: inline-block; width: fit-content;"></div>
+            <div id="admin-qr-badge-preview" class="qr-side-badge">
+                <div class="qr-side-emblem">
+                    <img src="logo.png" alt="SafeRide Mobility Logo" onerror="this.style.display='none'">
+                    <div class="qr-side-brand">Safe<span>Ride</span><br>Mobility</div>
+                    <div class="qr-side-seal">✔ Authentic</div>
+                </div>
+                <div id="admin-qrcode-canvas" style="display: inline-block; width: fit-content;"></div>
+            </div>
             <div id="admin-qr-driver-info" style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 16px; font-weight: 700;"></div>
             
             <div style="display: flex; gap: 8px;">
@@ -963,8 +1024,8 @@
             
             new QRCode(container, { 
                 text: verifyUrl, 
-                width: 220, 
-                height: 220,
+                width: 190, 
+                height: 190,
                 correctLevel: QRCode.CorrectLevel.H 
             });
 
@@ -978,21 +1039,30 @@
         function printDriverBadge() {
             const qrCanvas = document.getElementById('admin-qrcode-canvas').innerHTML;
             const driverInfo = document.getElementById('admin-qr-driver-info').innerHTML;
+            const logoSrc = new URL('logo.png', window.location.href).href;
             
-            const printWindow = window.open('', '', 'height=600,width=800');
+            const printWindow = window.open('', '', 'height=600,width=820');
             printWindow.document.write('<html><head><title>SafeRide Vinyl Badge Print</title>');
             printWindow.document.write('<style>');
-            printWindow.document.write('body { background: white; color: black; font-family: sans-serif; text-align: center; padding: 30px; }');
-            printWindow.document.write('.badge-card { border: 2px dashed #000; padding: 25px; border-radius: 16px; display: inline-block; width: 320px; }');
-            printWindow.document.write('h2 { margin-bottom: 5px; font-size: 1.2rem; }');
+            printWindow.document.write('body { background: white; color: #111827; font-family: sans-serif; text-align: center; padding: 30px; }');
+            printWindow.document.write('.badge-card { border: 2px dashed #111827; padding: 24px; border-radius: 16px; display: inline-block; width: 420px; max-width: 100%; }');
+            printWindow.document.write('.badge-row { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 14px 0; }');
+            printWindow.document.write('.badge-logo-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding-right: 14px; border-right: 1px dashed #6b7280; min-width: 115px; }');
+            printWindow.document.write('.badge-logo-side img { width: 68px; height: 68px; object-fit: contain; }');
+            printWindow.document.write('.badge-brand { font-size: 0.9rem; font-weight: 800; line-height: 1.2; }');
+            printWindow.document.write('.badge-auth { font-size: 0.68rem; font-weight: 700; color: #065f46; background: #d1fae5; padding: 2px 8px; border-radius: 999px; }');
+            printWindow.document.write('h2 { margin-bottom: 4px; font-size: 1.2rem; }');
             printWindow.document.write('p { font-size: 0.9rem; margin-top: 10px; font-weight: bold; }');
             printWindow.document.write('</style></head><body>');
             printWindow.document.write('<div class="badge-card">');
             printWindow.document.write('<h2>SafeRide Mobility</h2>');
-            printWindow.document.write('<p style="font-size:0.75rem; color:#555; margin-bottom:15px;">OFFICIAL VERIFIED VEHICLE BADGE</p>');
-            printWindow.document.write(qrCanvas);
+            printWindow.document.write('<p style="font-size:0.75rem; color:#555; margin-bottom:10px;">OFFICIAL VERIFIED VEHICLE BADGE</p>');
+            printWindow.document.write('<div class="badge-row">');
+            printWindow.document.write(`<div class="badge-logo-side"><img src="${logoSrc}" alt="SafeRide Mobility Logo" onerror="this.style.display='none'"><div class="badge-brand">SafeRide<br>Mobility</div><div class="badge-auth">AUTHENTIC</div></div>`);
+            printWindow.document.write(`<div>${qrCanvas}</div>`);
+            printWindow.document.write('</div>');
             printWindow.document.write(`<p>${driverInfo}</p>`);
-            printWindow.document.write('<p style="font-size: 0.7rem; color: #777; margin-top: 15px;">Scan with smartphone to verify driver safety status.</p>');
+            printWindow.document.write('<p style="font-size: 0.7rem; color: #777; margin-top: 12px;">Scan QR code next to the SafeRide Mobility emblem to verify driver safety status.</p>');
             printWindow.document.write('</div>');
             printWindow.document.write('</body></html>');
             printWindow.document.close();
@@ -1108,4 +1178,4 @@
         }
     </script>
 </body>
-</html>s
+</html>
