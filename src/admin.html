@@ -185,6 +185,7 @@
         th, td {
             padding: 10px 12px;
             border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
         }
 
         th {
@@ -218,6 +219,7 @@
         .btn-email { background: var(--accent-blue); color: #fff; }
         .btn-security { background: rgba(220, 38, 38, 0.2); color: #f87171; border: 1px solid rgba(220, 38, 38, 0.4); }
         .btn-resolve { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .btn-voice { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); }
 
         .sos-alert-banner {
             background: rgba(220, 38, 38, 0.15);
@@ -228,6 +230,17 @@
             display: none;
         }
         .sos-alert-banner.active { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+        .operator-script-box {
+            margin-top: 6px;
+            background: #090d16;
+            border-left: 3px solid var(--accent-amber);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 0.74rem;
+            color: #e5e7eb;
+            line-height: 1.4;
+        }
 
         .management-toolbar {
             display: flex;
@@ -373,7 +386,9 @@
             <h3 style="color: var(--accent-red); font-size: 1rem;">🚨 URGENT SOS EMERGENCY ALERT!</h3>
             <p id="sos-alert-details" style="font-size: 0.85rem; color: #fff; margin-top: 4px;"></p>
         </div>
-        <div style="display: flex; gap: 8px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <a href="tel:10111" class="action-btn btn-danger" style="font-weight:900;">🚔 Call 10111</a>
+            <a href="tel:112" class="action-btn" style="font-weight:900;">📞 Call 112</a>
             <a id="banner-dispatch-btn" href="#" target="_blank" class="action-btn btn-security" style="font-weight:900;">🚨 Dispatch PSIRA Security</a>
             <button class="action-btn" style="background: var(--accent-red); color: #fff;" onclick="dismissSOSAlert()">Acknowledge</button>
         </div>
@@ -455,15 +470,15 @@
                 🗑️ Clear All Active Alerts
             </button>
         </div>
-        <div class="table-container" style="max-height: 220px;">
+        <div class="table-container" style="max-height: 280px;">
             <table>
                 <thead>
                     <tr>
                         <th>Time</th>
-                        <th>Type & Entity</th>
+                        <th>Type, Entity & Vehicle Details</th>
                         <th>Plate</th>
-                        <th>GPS Map Link</th>
-                        <th>PSIRA Dispatch & Resolution Actions</th>
+                        <th>GPS & Operator Call Script</th>
+                        <th>10111 / 112 / PSIRA & Resolution</th>
                     </tr>
                 </thead>
                 <tbody id="admin-sos-tbody">
@@ -616,7 +631,38 @@
         let autoFollowMovingDriver = true;
         window.adminDrivers = [];
         window.rawSOSAlerts = {};
+        window.sosCallScripts = {};
         let adminListenersStarted = false;
+
+        function isPassengerAlertType(sosType) {
+            return sosType === 'PASSENGER' || sosType === 'PASSENGER_SILENT';
+        }
+
+        function buildOperatorCallScript(key, alertItem) {
+            if (alertItem.callScript) return alertItem.callScript;
+            const isPassenger = isPassengerAlertType(alertItem.sosType);
+            const driverName = alertItem.driverName || (!isPassenger ? alertItem.name : 'Unverified / Pending QR');
+            const driverPhone = alertItem.driverPhone || 'N/A';
+            const vehicle = alertItem.vehicle || 'E-Hailing Vehicle';
+            const plate = alertItem.plate || 'Plate N/A';
+            const entityId = alertItem.entityId || alertItem.driverId || key;
+            const mapsUrl = alertItem.mapsUrl || `https://maps.google.com/?q=${alertItem.lat},${alertItem.lng}`;
+            return `Emergency in Mbombela (${isPassenger ? 'Passenger Silent SOS' : 'Driver SOS'}). Driver: ${driverName} (ID: ${entityId}, Tel: ${driverPhone}). Vehicle: ${vehicle}, Reg: ${plate}. GPS: ${alertItem.lat}, ${alertItem.lng} (${mapsUrl}).`;
+        }
+
+        function copyOperatorScript(key) {
+            const script = window.sosCallScripts[key];
+            if (!script) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(script).then(() => {
+                    alert('📋 Operator call script copied for 10111 / 112 / Fidelity.');
+                }).catch(() => {
+                    prompt('Copy operator call script:', script);
+                });
+            } else {
+                prompt('Copy operator call script:', script);
+            }
+        }
 
         function lockPortal() {
             auth.signOut().finally(() => {
@@ -795,6 +841,7 @@
                 const data = snapshot.val();
                 if (!data) {
                     window.rawSOSAlerts = {};
+                    window.sosCallScripts = {};
                     document.getElementById('admin-sos-tbody').innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-sub);">No active emergency alerts recorded. System secure.</td></tr>`;
                     document.getElementById('stat-incidents').innerText = "0";
                     document.getElementById('stat-incidents').style.color = "var(--accent-green)";
@@ -809,12 +856,14 @@
 
                 const latestKey = sosKeys[sosKeys.length - 1];
                 const latest = data[latestKey];
+                const isPassenger = isPassengerAlertType(latest.sosType);
                 const masterPsira = (localStorage.getItem('saferide_master_psira') || '+27821234567').replace(/[^0-9]/g, '');
-                const mapsUrl = `https://maps.google.com/?q=${latest.lat},${latest.lng}`;
-                const labelType = latest.sosType === 'PASSENGER' ? '🚨 PASSENGER THREAT' : '🚨 DRIVER THREAT';
-                const alertMsg = `${labelType} DISPATCH!\nEntity: ${latest.name} (${latest.entityId || latest.driverId})\nPlate: ${latest.plate}\nGPS: ${mapsUrl}`;
+                const mapsUrl = latest.mapsUrl || `https://maps.google.com/?q=${latest.lat},${latest.lng}`;
+                const labelType = isPassenger ? '🤫 PASSENGER SILENT SOS' : '🚨 DRIVER THREAT';
+                const driverLabel = latest.driverName || latest.name || 'Entity';
+                const alertMsg = `${labelType} DISPATCH!\nEntity: ${latest.name || driverLabel} (${latest.entityId || latest.driverId})\nDriver: ${driverLabel}\nPlate: ${latest.plate}\nGPS: ${mapsUrl}`;
                 
-                document.getElementById('sos-alert-details').innerText = `${labelType} | Entity: ${latest.name} | Plate: ${latest.plate}`;
+                document.getElementById('sos-alert-details').innerText = `${labelType} | Entity: ${latest.name || driverLabel} | Driver: ${driverLabel} | Plate: ${latest.plate}`;
                 document.getElementById('banner-dispatch-btn').href = `https://wa.me/${masterPsira}?text=${encodeURIComponent(alertMsg)}`;
                 document.getElementById('sos-emergency-banner').classList.add('active');
 
@@ -844,21 +893,39 @@
 
             Object.keys(data).reverse().forEach(key => {
                 const a = data[key];
-                const mapLink = `https://maps.google.com/?q=${a.lat},${a.lng}`;
-                const isPassenger = a.sosType === 'PASSENGER';
-                const typeBadge = isPassenger ? '<span class="status-pill pill-passenger">PASSENGER</span>' : '<span class="status-pill pill-driver">DRIVER</span>';
-                const sosMsg = `🚨 ARMED RESPONSE DISPATCH REQUEST!\nType: ${a.sosType || 'DRIVER'}\nEntity: ${a.name} (${a.entityId || a.driverId})\nPlate: ${a.plate}\nGPS: ${mapLink}`;
+                const mapLink = a.mapsUrl || `https://maps.google.com/?q=${a.lat},${a.lng}`;
+                const isPassenger = isPassengerAlertType(a.sosType);
+                const typeBadge = isPassenger
+                    ? '<span class="status-pill pill-passenger">PASSENGER SILENT</span>'
+                    : '<span class="status-pill pill-driver">DRIVER</span>';
+                const driverInfo = a.driverName || a.name || 'Entity';
+                const driverPhone = a.driverPhone ? ` • Tel: ${a.driverPhone}` : '';
+                const scriptText = buildOperatorCallScript(key, a);
+                window.sosCallScripts[key] = scriptText;
+
+                const sosMsg = `🚨 ARMED RESPONSE DISPATCH REQUEST!\nType: ${a.sosType || 'DRIVER'}\nEntity: ${a.name || driverInfo} (${a.entityId || a.driverId})\nDriver: ${driverInfo}${driverPhone}\nVehicle: ${a.vehicle || 'N/A'} [${a.plate || 'N/A'}]\nGPS: ${mapLink}`;
                 
                 html += `
                     <tr>
                         <td>${new Date(a.timestamp).toLocaleTimeString()}</td>
-                        <td>${typeBadge}<br><strong>${a.name || 'Entity'}</strong> (${a.entityId || a.driverId || 'N/A'})</td>
-                        <td>${a.plate || 'N/A'}</td>
-                        <td><a href="${mapLink}" target="_blank" style="color: var(--accent-blue); font-weight:700;">📍 Open Map</a></td>
                         <td>
-                            <div style="display: flex; gap: 6px;">
-                                <a href="https://wa.me/${masterPsira}?text=${encodeURIComponent(sosMsg)}" target="_blank" class="action-btn btn-security">🚨 Dispatch</a>
-                                <button class="action-btn btn-resolve" onclick="openResolveModal('${key}')">✅ Resolve & Archive</button>
+                            ${typeBadge}<br>
+                            <strong>${a.name || driverInfo}</strong> (${a.entityId || a.driverId || 'N/A'})<br>
+                            <span style="font-size:0.72rem; color:var(--text-sub);">Driver: ${driverInfo}${driverPhone}</span>
+                            ${a.vehicle ? `<br><span style="font-size:0.72rem; color:var(--accent-amber);">Vehicle: ${a.vehicle}</span>` : ''}
+                        </td>
+                        <td>${a.plate || 'N/A'}</td>
+                        <td>
+                            <a href="${mapLink}" target="_blank" style="color: var(--accent-blue); font-weight:700;">📍 Open Map</a>
+                            <div class="operator-script-box">${scriptText}</div>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <a href="tel:10111" class="action-btn btn-danger">🚔 Call 10111</a>
+                                <a href="tel:112" class="action-btn">📞 Call 112</a>
+                                <button type="button" class="action-btn btn-voice" onclick="copyOperatorScript('${key}')">📋 Copy Script</button>
+                                <a href="https://wa.me/${masterPsira}?text=${encodeURIComponent(sosMsg)}" target="_blank" class="action-btn btn-security">🚨 PSIRA</a>
+                                <button type="button" class="action-btn btn-resolve" onclick="openResolveModal('${key}')">✅ Resolve</button>
                             </div>
                         </td>
                     </tr>
@@ -886,7 +953,7 @@
                     if (arc.outcome === 'SAPS_HANDOVER') outcomeBadge = '<span class="status-pill pill-saps">SAPS HANDOVER</span>';
                     if (arc.outcome === 'FALSE_ALARM') outcomeBadge = '<span class="status-pill pill-false">FALSE ALARM</span>';
 
-                    const isPassenger = arc.sosType === 'PASSENGER';
+                    const isPassenger = isPassengerAlertType(arc.sosType);
                     const typeBadge = isPassenger ? '<span class="status-pill pill-passenger">PASSENGER</span>' : '<span class="status-pill pill-driver">DRIVER</span>';
 
                     html += `
@@ -998,7 +1065,7 @@
                                 <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hello ' + (d.name || 'Driver') + ', SafeRide Control Room checking in on your shift across Mbombela.')}" target="_blank" class="action-btn btn-whatsapp">
                                     💬 WhatsApp
                                 </a>
-                                <a href="mailto:${d.email || ''}?subject=SafeRide%20Mobility%20Notice&body=Dear%20${encodeURIComponent(d.name || 'Driver')},%0D%0A%0D%0AControl Room notice regarding your SafeRide membership." class="action-btn btn-email">
+                                <a href="mailto:${d.email || ''}?subject=SafeRide%20Mobility%20Notice&body=Dear%20${encodeURIComponent(d.name || 'Driver')},%0D%0A%0D%0AControl%20Room%20notice%20regarding%20your%20SafeRide%20membership." class="action-btn btn-email">
                                     ✉️ Email
                                 </a>
                                 <button class="action-btn" style="background:var(--accent-amber); color:#000;" onclick="issueDriverFine('${d.driverId}', '${d.name || 'Driver'}')">
