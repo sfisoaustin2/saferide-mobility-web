@@ -1306,8 +1306,12 @@
                 document.querySelectorAll('nav .nav-item').forEach(item => item.classList.remove('active'));
                 el.classList.add('active');
             }
-
-            if (tabId === 'tab-passengers') { initScanner(); } else { stopScanner(); }
+   if (tabId === 'tab-passengers') {
+                initScanner();
+                refreshPassengerSosSummary();
+            } else {
+                stopScanner();
+            }
             if (tabId === 'tab-profile') {
                 startLiveGPSWatch();
                 setTimeout(() => {
@@ -1321,6 +1325,23 @@
             if (!html5QrCode) html5QrCode = new Html5Qrcode("qr-reader");
             html5QrCode.start({ facingMode: "environment" }, { fps: 15, qrbox: 200 }, (text) => {
                 document.getElementById('scanner-result').innerText = `✅ Verified: ${text}`;
+                try {
+                    const parsed = new URL(text);
+                    const driverName = parsed.searchParams.get('driver') || parsed.searchParams.get('name');
+                    const driverId = parsed.searchParams.get('id') || parsed.searchParams.get('driverId');
+                    const plate = parsed.searchParams.get('plate');
+                    const vehicle = parsed.searchParams.get('vehicle');
+                    const phone = parsed.searchParams.get('phone');
+                    if (driverName || driverId || plate || vehicle || phone) {
+                        setScannedRideContext({
+                            name: driverName,
+                            driverId: driverId,
+                            plate: plate,
+                            vehicle: vehicle,
+                            phone: phone
+                        });
+                    }
+                } catch (_) {}
                 if (text.includes('saferidemobility.co.za')) {
                     window.location.href = text;
                 }
@@ -1345,6 +1366,124 @@
                 alert('Shift status updated successfully.');
             });
         }
+
+        let scannedRideInfo = null;
+        let passengerSosLocked = false;
+
+        function setScannedRideContext(rideData) {
+            scannedRideInfo = rideData || null;
+            refreshPassengerSosSummary();
+        }
+
+        function savePassengerTrustedContact() {
+            const input = document.getElementById('pax-trusted-contact');
+            if (!input) return;
+            localStorage.setItem('saferide_pax_contact', input.value.trim());
+        }
+
+        function refreshPassengerSosSummary() {
+            const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
+            const driverName = (scannedRideInfo && scannedRideInfo.name) || profile.name || 'Unverified Ride';
+            const driverId = (scannedRideInfo && (scannedRideInfo.driverId || scannedRideInfo.id)) || profile.driverId || 'UNVERIFIED';
+            const vehicleText = (scannedRideInfo && (scannedRideInfo.vehicle || scannedRideInfo.plate))
+                ? `${scannedRideInfo.vehicle || 'Vehicle'} (${scannedRideInfo.plate || 'Plate N/A'})`
+                : (profile.plate ? `Plate: ${profile.plate}` : 'Plate N/A');
+
+            const driverEl = document.getElementById('pax-sos-driver');
+            const vehicleEl = document.getElementById('pax-sos-vehicle');
+            const gpsEl = document.getElementById('pax-sos-gps');
+            const contactInput = document.getElementById('pax-trusted-contact');
+
+            if (driverEl) driverEl.innerText = `${driverName} (${driverId})`;
+            if (vehicleEl) vehicleEl.innerText = vehicleText;
+            if (gpsEl) gpsEl.innerText = `${currentLat.toFixed(5)}, ${currentLng.toFixed(5)}`;
+
+            const savedContact = localStorage.getItem('saferide_pax_contact');
+            if (contactInput && savedContact && !contactInput.value) {
+                contactInput.value = savedContact;
+            }
+        }
+
+        function buildPassengerDispatchSummary() {
+            const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
+            const driverName = (scannedRideInfo && scannedRideInfo.name) || profile.name || 'Unknown Driver';
+            const driverId = (scannedRideInfo && (scannedRideInfo.driverId || scannedRideInfo.id)) || profile.driverId || 'N/A';
+            const driverPhone = (scannedRideInfo && scannedRideInfo.phone) || profile.phone || 'N/A';
+            const vehicle = (scannedRideInfo && scannedRideInfo.vehicle) || 'E-Hailing Vehicle';
+            const plate = (scannedRideInfo && scannedRideInfo.plate) || profile.plate || 'Plate N/A';
+            const mapsUrl = `https://maps.google.com/?q=${currentLat},${currentLng}`;
+
+            return {
+                driverName,
+                driverId,
+                driverPhone,
+                vehicle,
+                plate,
+                mapsUrl,
+                callScript: `Emergency in Mbombela. Passenger in ${vehicle}, reg ${plate}, driver ${driverName} (ID: ${driverId}, Tel: ${driverPhone}). GPS: ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)} (${mapsUrl}).`
+            };
+        }
+
+        function triggerPassengerSilentSOS() {
+            if (passengerSosLocked) {
+                alert('🚨 Passenger Silent SOS already sent! SafeRide Control Room has your alert.');
+                return;
+            }
+
+            const info = buildPassengerDispatchSummary();
+            const alertKey = `PASSENGER-${info.driverId}-${Date.now()}`;
+            const trustedContact = (document.getElementById('pax-trusted-contact')?.value || localStorage.getItem('saferide_pax_contact') || '').trim();
+
+            passengerSosLocked = true;
+
+            db.ref('sos_alerts/' + alertKey).set({
+                sosType: 'PASSENGER_SILENT',
+                entityId: info.driverId,
+                name: `Passenger in ride with ${info.driverName}`,
+                driverName: info.driverName,
+                driverPhone: info.driverPhone,
+                vehicle: info.vehicle,
+                plate: info.plate,
+                lat: currentLat,
+                lng: currentLng,
+                mapsUrl: info.mapsUrl,
+                callScript: info.callScript,
+                trustedContact: trustedContact || null,
+                timestamp: Date.now(),
+                status: 'ACTIVE'
+            }).catch((err) => console.error('Firebase SOS error:', err));
+
+            const statusBox = document.getElementById('passenger-sos-status');
+            if (statusBox) {
+                statusBox.style.display = 'block';
+                statusBox.innerHTML = `✅ <strong>Silent SOS Logged</strong> for Control Room escalation.<br>Driver: <strong>${info.driverName}</strong> | Reg: <strong>${info.plate}</strong><br>GPS: ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)}`;
+            }
+
+            if (trustedContact) {
+                const smsBody =
+                    `SILENT SOS - SafeRide Mobility. Passenger needs urgent help and cannot speak safely. Please call 10111 / 112.\n` +
+                    `Driver: ${info.driverName} (${info.driverId}) | Tel: ${info.driverPhone}\n` +
+                    `Vehicle: ${info.vehicle} | Reg: ${info.plate}\n` +
+                    `Location: ${info.mapsUrl}`;
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+                const sep = isIOS ? '&' : '?';
+                window.location.href = `sms:${encodeURIComponent(trustedContact)}${sep}body=${encodeURIComponent(smsBody)}`;
+            }
+
+            setTimeout(() => {
+                passengerSosLocked = false;
+            }, 15000);
+        }
+
+        function preparePassengerVoiceCall(number) {
+            const info = buildPassengerDispatchSummary();
+            const readout = document.getElementById('passenger-voice-readout');
+            const readoutText = document.getElementById('passenger-voice-readout-text');
+            if (readout && readoutText) {
+                readoutText.innerText = `Calling ${number}: ${info.callScript}`;
+                readout.style.display = 'block';
+            }
+        }
     </script>
 </body>
-</html>
+</html>        
