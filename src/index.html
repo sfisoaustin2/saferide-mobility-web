@@ -1,720 +1,1219 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <!-- Approved Content Security Policy for Paystack, Firebase, and Leaflet Maps -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https:; connect-src 'self' https://*.paystack.co https://*.paystack.com https://api.paystack.co https://checkout.paystack.com https://standard.paystack.co https://standard.paystack.com https://*.firebasedatabase.app wss://*.firebasedatabase.app wss://*.firebaseio.com; img-src 'self' data: https:; frame-src https://*.paystack.co https://*.paystack.com https://checkout.paystack.com https://standard.paystack.co https://standard.paystack.com;">
-    <title>SafeRide Mobility - Mbombela Driver & Passenger Safety Net</title>
-    <!-- Favicon & PWA Manifest -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/logo.png">
-    <link rel="apple-touch-icon" href="/logo.png">
-    <link rel="manifest" href="/manifest.json">
-    <!-- QR Code & Scanner Libraries -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https:; connect-src 'self' https://*.paystack.co https://*.paystack.com https://api.paystack.co https://checkout.paystack.com https://standard.paystack.co https://standard.paystack.com https://*.firebasedatabase.app wss://*.firebasedatabase.app wss://*.firebaseio.com; img-src 'self' data: https:; frame-src https://*.paystack.co https://*.paystack.com https://checkout.paystack.com https://standard.paystack.co https://standard.paystack.com;" />
+    <title>SafeRide Mobility | Mbombela E-Hailing Safety</title>
+    <link rel="icon" type="image/jpeg" href="assets/saferide-panic-guide.webp" />
+    <link rel="apple-touch-icon" href="assets/saferide-panic-guide.webp" />
+    <link rel="manifest" href="/manifest.json" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-    <!-- Leaflet Satellite Maps -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- Firebase SDK CDNs (Database Realtime Sync Only) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-    <!-- Official Paystack Inline V2 SDK -->
     <script src="https://js.paystack.co/v2/inline.js"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
     <style>
         :root {
-            --bg-main: #090d16;
-            --bg-card: #111827;
-            --bg-card-alt: #1f2937;
+            --bg-main: #090e1a;
+            --bg-card: #11192c;
+            --bg-card-alt: #18233c;
             --accent-amber: #f59e0b;
-            --accent-red: #dc2626;
+            --accent-amber-dark: #d97706;
+            --accent-red: #ef4444;
+            --accent-red-dark: #b91c1c;
             --accent-green: #10b981;
             --accent-blue: #3b82f6;
-            --text-main: #f3f4f6;
-            --text-sub: #9ca3af;
-            --border-color: #374151;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --border-color: #24324d;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { 
-            background-color: var(--bg-main); 
-            color: var(--text-main); 
-            display: flex; 
-            flex-direction: column; 
-            min-height: 100vh; 
-            max-width: 480px; 
-            margin: 0 auto; 
-            border-left: 1px solid #1f2937; 
-            border-right: 1px solid #1f2937; 
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            border-left: 1px solid #172033;
+            border-right: 1px solid #172033;
             position: relative;
         }
-        header { 
-            background-color: var(--bg-card); 
-            padding: 12px 16px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            border-bottom: 1px solid #1f2937; 
-            position: sticky; 
-            top: 0; 
-            z-index: 30; 
+
+        header {
+            background-color: rgba(17, 25, 44, 0.96);
+            backdrop-filter: blur(8px);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 30;
         }
-        .header-left { display: flex; align-items: center; gap: 10px; }
-        .menu-toggle-btn { background: none; border: none; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .menu-toggle-btn svg { width: 24px; height: 24px; fill: currentColor; }
-        .brand-title { font-size: 1.1rem; font-weight: 900; color: #ffffff; letter-spacing: -0.02em; text-decoration: none; }
-        .brand-title span { color: var(--accent-amber); }
-        .brand-tag { font-size: 0.62rem; color: var(--text-sub); font-weight: 500; }
-        
-        .status-badge { 
-            background-color: rgba(16, 185, 129, 0.15); 
-            color: var(--accent-green); 
-            padding: 3px 8px; 
-            border-radius: 20px; 
-            font-size: 0.68rem; 
-            font-weight: 700; 
-            border: 1px solid rgba(16, 185, 129, 0.3);
+
+        .header-left {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 10px;
+            min-width: 0;
         }
-        .status-dot { width: 5px; height: 5px; background-color: var(--accent-green); border-radius: 50%; box-shadow: 0 0 6px var(--accent-green); }
+
+        .menu-toggle-btn {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            cursor: pointer;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .menu-toggle-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+        .brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .brand-logo-sm {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.08rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+            text-decoration: none;
+            display: block;
+            line-height: 1.1;
+        }
+
+        .brand-title span { color: var(--accent-amber); }
+        .brand-tag {
+            font-size: 0.68rem;
+            color: var(--text-sub);
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .status-badge {
+            background-color: rgba(16, 185, 129, 0.14);
+            color: #34d399;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+        }
+
         .drawer-overlay {
             display: none;
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.85);
+            inset: 0;
+            background: rgba(2, 6, 23, 0.78);
             backdrop-filter: blur(4px);
             z-index: 100;
         }
+
         .drawer-overlay.active { display: block; }
+
         .drawer-menu {
             position: fixed;
-            top: 0; left: -290px; width: 290px; height: 100%;
-            background-color: #0d1322;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            max-width: 86vw;
+            height: 100%;
+            background-color: #0d1424;
             color: var(--text-main);
             z-index: 101;
-            transition: left 0.3s ease;
-            padding: 28px 20px;
+            transition: left 0.25s ease;
+            padding: 22px 18px;
             display: flex;
             flex-direction: column;
             border-right: 1px solid var(--border-color);
-            box-shadow: 10px 0 30px rgba(0,0,0,0.8);
             overflow-y: auto;
         }
+
         .drawer-menu.active { left: 0; }
-        .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
-        .drawer-close-btn { background: none; border: none; font-size: 1.4rem; font-weight: 700; cursor: pointer; color: var(--text-sub); }
-        .drawer-section-title { font-size: 0.7rem; font-weight: 800; color: var(--accent-amber); text-transform: uppercase; letter-spacing: 0.08em; margin: 12px 0 6px 0; }
-        
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .drawer-close-btn {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--text-sub);
+        }
+
+        .drawer-section-title {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: var(--accent-amber);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin: 14px 0 6px;
+        }
+
         .drawer-link {
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             font-weight: 600;
             color: var(--text-main);
             text-decoration: none;
             padding: 10px 12px;
-            border-radius: 8px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             gap: 10px;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background 0.15s ease, color 0.15s ease;
         }
-        .drawer-link:active, .drawer-link:hover { background: var(--bg-card-alt); color: var(--accent-amber); }
-        main { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 110px; }
-        .tab-section { display: none; flex-direction: column; gap: 16px; }
+
+        .drawer-link:hover { background: var(--bg-card-alt); color: var(--accent-amber); }
+
+        main {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 96px;
+        }
+
+        .tab-section { display: none; flex-direction: column; gap: 18px; }
         .tab-section.active { display: flex; }
-        .home-hero {
-            background: linear-gradient(180deg, rgba(9, 13, 22, 0.6) 0%, rgba(9, 13, 22, 0.95) 100%), url('https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80');
-            background-size: cover;
-            background-position: center;
+
+        /* Redesigned Homepage Hero & Guide Layout */
+        .home-guide-card {
+            background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.16), transparent 48%), linear-gradient(180deg, #131d33 0%, #0d1424 100%);
             border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 32px 20px;
-            text-align: center;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            border-radius: 22px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
         }
-        .home-title { font-size: 1.8rem; font-weight: 900; color: #ffffff; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 6px; }
-        .home-title span { color: var(--accent-amber); }
-        .home-subtitle { font-size: 0.95rem; font-weight: 700; color: var(--accent-amber); margin-bottom: 16px; letter-spacing: 0.02em; }
-        .home-mission { font-size: 0.85rem; color: #e5e7eb; line-height: 1.5; background: rgba(17, 24, 39, 0.85); padding: 14px; border-radius: 12px; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+        .home-hero-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .home-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            width: fit-content;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fbbf24;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .home-hero-title {
+            font-size: 1.75rem;
+            line-height: 1.08;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .home-hero-title span { color: var(--accent-amber); }
+
+        .home-hero-description {
+            font-size: 0.92rem;
+            line-height: 1.55;
+            color: #cbd5e1;
+            max-width: 56ch;
+        }
+
+        .home-trust-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .home-trust-line i { color: var(--accent-green); }
+
+        .home-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .home-actions .action-btn {
+            width: auto;
+            flex: 1 1 180px;
+            padding: 12px 16px;
+        }
+
+        .panic-guide-img {
+            width: 100%;
+            height: auto;
+            max-height: 520px;
+            object-fit: contain;
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            background: #0b111e;
+            display: block;
+        }
+
+        .home-section-heading {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .home-section-heading h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .home-section-heading p {
+            font-size: 0.84rem;
+            color: var(--text-sub);
+        }
+
+        .home-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .home-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .step-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .step-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: var(--accent-amber);
+            font-size: 0.85rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-card h3 {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .step-card p {
+            font-size: 0.84rem;
+            line-height: 1.5;
+            color: var(--text-sub);
+        }
+
+        .plan-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .plan-card.featured {
+            border-color: rgba(245, 158, 11, 0.65);
+            box-shadow: 0 10px 24px rgba(245, 158, 11, 0.08);
+        }
+
+        .plan-name {
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--accent-amber);
+        }
+
+        .plan-price {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 4px;
+        }
+
+        .plan-price span {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-sub);
+        }
+
+        .plan-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.83rem;
+            color: #cbd5e1;
+        }
+
+        .plan-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.4;
+        }
+
+        .plan-features i {
+            color: var(--accent-green);
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
         .content-card {
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 20px;
+            border-radius: 18px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
-        .card-heading { font-size: 1.1rem; font-weight: 800; color: #ffffff; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
-        .card-text { font-size: 0.84rem; color: var(--text-sub); line-height: 1.5; }
+
+        .card-heading {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .card-text {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            line-height: 1.55;
+        }
+
         .shift-bar {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 10px 14px;
+            border-radius: 14px;
+            padding: 12px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
         }
+
         .shift-select {
             background: var(--bg-card-alt);
-            color: var(--accent-green);
+            color: #34d399;
             border: 1px solid var(--border-color);
-            padding: 6px 10px;
-            border-radius: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
             font-weight: 700;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
         }
-        .sos-card { 
-            background: linear-gradient(180deg, #1f2937 0%, #111827 100%); 
-            border: 1px solid var(--border-color); 
-            border-radius: 20px; 
-            padding: 24px 20px; 
-            text-align: center; 
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-            position: relative;
-            overflow: hidden;
+
+        .sos-card {
+            background: linear-gradient(180deg, #17223b 0%, #101829 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 22px 18px;
+            text-align: center;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
         }
-        .sos-title { font-size: 1.15rem; font-weight: 800; color: #ffffff; margin-bottom: 4px; }
-        .sos-subtitle { font-size: 0.82rem; color: var(--text-sub); margin-bottom: 20px; }
-        
-        .panic-btn-container { position: relative; width: 150px; height: 150px; margin: 0 auto 16px auto; }
-        .panic-btn { 
-            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); 
-            color: #ffffff; 
-            border: none; 
-            width: 150px; 
-            height: 150px; 
-            border-radius: 50%; 
-            font-size: 1.3rem; 
-            font-weight: 900; 
-            cursor: pointer; 
-            box-shadow: 0 0 0 10px rgba(220, 38, 38, 0.2); 
-            transition: all 0.2s ease;
+
+        .sos-title { font-size: 1.12rem; font-weight: 800; color: #ffffff; margin-bottom: 4px; }
+        .sos-subtitle { font-size: 0.82rem; color: var(--text-sub); margin-bottom: 18px; }
+
+        .panic-btn-container { position: relative; width: 148px; height: 148px; margin: 0 auto 14px; }
+
+        .panic-btn {
+            background: linear-gradient(135deg, var(--accent-red) 0%, var(--accent-red-dark) 100%);
+            color: #ffffff;
+            border: none;
+            width: 148px;
+            height: 148px;
+            border-radius: 50%;
+            font-size: 1.35rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 0 0 10px rgba(239, 68, 68, 0.18);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             letter-spacing: 0.05em;
-            outline: none;
         }
-        .panic-btn:active { transform: scale(0.94); box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.4); }
-        .panic-btn:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
-        .panic-btn-sub { font-size: 0.65rem; font-weight: 600; opacity: 0.85; margin-top: 3px; }
-        .location-text { font-size: 0.8rem; color: var(--accent-green); margin-top: 8px; font-weight: 600; min-height: 20px; }
+
+        .panic-btn:active { transform: scale(0.95); }
+        .panic-btn-sub { font-size: 0.65rem; font-weight: 700; opacity: 0.9; margin-top: 4px; }
+
+        .location-text { font-size: 0.82rem; color: #34d399; margin-top: 8px; font-weight: 600; min-height: 20px; }
+
         .ble-status-banner {
-            background: rgba(31, 41, 55, 0.8);
+            background: rgba(15, 23, 42, 0.72);
             border: 1px dashed var(--border-color);
-            border-radius: 10px;
-            padding: 8px 12px;
-            font-size: 0.75rem;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.76rem;
             color: var(--text-sub);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-top: 12px;
+            gap: 10px;
+            margin-top: 14px;
+            text-align: left;
         }
-        .info-card { 
-            background-color: var(--bg-card); 
-            border: 1px solid #1f2937; 
-            border-radius: 14px; 
-            padding: 16px; 
-            display: flex; 
-            align-items: center; 
-            justify-content: space-between; 
+
+        .info-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
+
         .info-left h3 { font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
         .info-left p { font-size: 0.8rem; color: var(--text-sub); margin-top: 3px; }
-        .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-        .form-group label { font-size: 0.78rem; color: var(--text-sub); font-weight: 600; }
+
+        .form-grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+
+        .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+        .form-group label { font-size: 0.78rem; color: #cbd5e1; font-weight: 600; }
+
         .form-control {
             background-color: var(--bg-card-alt);
             border: 1px solid var(--border-color);
-            color: white;
-            padding: 12px;
+            color: #ffffff;
+            padding: 11px 12px;
             border-radius: 10px;
             font-size: 0.9rem;
             width: 100%;
         }
+
         .form-control:focus { outline: none; border-color: var(--accent-amber); }
-        .action-btn { 
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); 
-            color: #000000; 
-            border: none; 
-            padding: 12px 16px; 
-            border-radius: 10px; 
-            font-size: 0.88rem; 
-            font-weight: 800; 
-            cursor: pointer; 
+
+        .action-btn {
+            background: linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-amber-dark) 100%);
+            color: #090e1a;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 11px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
             text-align: center;
             width: 100%;
             display: inline-flex;
             justify-content: center;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             text-decoration: none;
+            transition: opacity 0.15s ease, transform 0.15s ease;
         }
-        .action-btn:active { opacity: 0.9; }
+
+        .action-btn:hover { opacity: 0.95; }
+        .action-btn:active { transform: scale(0.99); }
+
         .modal {
             display: none;
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.88);
+            inset: 0;
+            background: rgba(2, 6, 23, 0.88);
             z-index: 10000;
             justify-content: center;
             align-items: center;
             padding: 20px;
         }
+
         .modal-content {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            padding: 24px;
+            padding: 22px;
             border-radius: 20px;
             text-align: center;
-            max-width: 440px;
+            max-width: 460px;
             width: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
-            max-height: 80vh;
+            max-height: 82vh;
             overflow-y: auto;
         }
+
         .close-btn {
-            background: var(--bg-card-alt); 
-            color: white; 
-            border: 1px solid var(--border-color); 
-            padding: 10px 20px; 
-            border-radius: 10px; 
-            cursor: pointer; 
-            margin-top: 10px; 
+            background: var(--bg-card-alt);
+            color: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 10px;
             font-weight: 700;
             width: 100%;
         }
+
         .map-wrapper {
-            background: #111827;
+            background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 12px;
+            border-radius: 18px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
         }
+
         #live-satellite-map {
             width: 100% !important;
-            height: 260px !important;
+            height: 270px !important;
             display: block !important;
-            border-radius: 10px;
-            border: 1px solid #1f2937;
-            background: #1a2234;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: #141e33;
         }
-        #qr-reader { width: 100%; margin-top: 10px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); }
+
+        #qr-reader {
+            width: 100%;
+            margin-top: 8px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
         #qr-reader video { width: 100% !important; object-fit: cover; border-radius: 12px; }
+
         .trip-item {
             background: var(--bg-card-alt);
             border: 1px solid var(--border-color);
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 12px;
             font-size: 0.8rem;
             display: flex;
             flex-direction: column;
             gap: 4px;
         }
+
         .contact-grid {
             display: grid;
             grid-template-columns: 1fr;
             gap: 10px;
-            margin-top: 10px;
+            margin-top: 12px;
         }
+
         .contact-item {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 12px;
+            padding: 12px 14px;
             background: var(--bg-card-alt);
             border: 1px solid var(--border-color);
-            border-radius: 10px;
+            border-radius: 12px;
             text-decoration: none;
             color: var(--text-main);
-            transition: border-color 0.2s;
         }
+
         .contact-item:hover { border-color: var(--accent-amber); }
-        .contact-item i { font-size: 1.4rem; color: var(--accent-amber); }
-        nav { 
-            background-color: var(--bg-card); 
-            border-top: 1px solid #1f2937; 
-            padding: 8px 4px; 
-            display: flex; 
-            justify-content: space-around; 
-            position: fixed; 
-            bottom: 0; 
-            left: 0; 
+        .contact-item i { font-size: 1.2rem; color: var(--accent-amber); width: 20px; text-align: center; }
+
+        .status-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .status-list strong { color: #ffffff; }
+
+        .badge-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #34d399;
+            font-weight: 700;
+            font-size: 0.78rem;
+        }
+
+        .alert-box {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #d1fae5;
+        }
+
+        nav {
+            background-color: rgba(17, 25, 44, 0.97);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid var(--border-color);
+            padding: 8px 6px;
+            display: flex;
+            justify-content: space-around;
+            position: fixed;
+            bottom: 0;
+            left: 0;
             right: 0;
-            max-width: 480px;
+            width: 100%;
+            max-width: 1180px;
             margin: 0 auto;
             z-index: 40;
         }
-        .nav-item { 
-            background: none; 
-            border: none; 
-            color: var(--text-sub); 
-            font-size: 0.65rem; 
-            font-weight: 700; 
-            cursor: pointer; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            gap: 3px; 
-            text-decoration: none;
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 6px 4px;
+            border-radius: 10px;
             width: 20%;
         }
-        .nav-item.active { color: var(--accent-amber); }
-        .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
+
+        .nav-item.active {
+            color: var(--accent-amber);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
         .popia-footer {
             text-align: center;
-            padding: 12px;
-            font-size: 0.72rem;
+            padding: 14px 16px;
+            font-size: 0.75rem;
             color: var(--text-sub);
             border-top: 1px solid var(--border-color);
             background-color: var(--bg-card);
-            margin-top: 20px;
         }
-        .popia-footer button { 
-            background: none; 
-            border: none; 
-            color: var(--accent-amber); 
-            text-decoration: underline; 
-            font-size: 0.72rem; 
-            cursor: pointer; 
+
+        .popia-footer button {
+            background: none;
+            border: none;
+            color: var(--accent-amber);
+            text-decoration: underline;
+            font-size: 0.75rem;
+            cursor: pointer;
             padding: 0 4px;
+        }
+
+        @media (min-width: 640px) {
+            main { padding: 22px 24px 104px; gap: 22px; }
+            .home-grid-2 { grid-template-columns: repeat(2, 1fr); }
+            .home-grid-3 { grid-template-columns: repeat(3, 1fr); }
+            .form-grid-2 { grid-template-columns: repeat(2, 1fr); }
+            .contact-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (min-width: 860px) {
+            .home-guide-card {
+                grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+                padding: 28px;
+                align-items: center;
+            }
+            .home-hero-title { font-size: 2.35rem; }
+            .panic-guide-img { max-height: 560px; }
         }
     </style>
 </head>
 <body>
     <header>
         <div class="header-left">
-            <button class="menu-toggle-btn" onclick="toggleDrawer()">
+            <button type="button" class="menu-toggle-btn" onclick="toggleDrawer()" aria-label="Open navigation menu">
                 <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
             </button>
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <img src="/logo.png" alt="SafeRide Logo" style="height: 28px; width: auto; object-fit: contain;" onerror="this.style.display='none'">
+            <div class="brand-lockup">
+                <img src="assets/saferide-panic-guide.webp" alt="SafeRide Mobility" class="brand-logo-sm" onerror="this.style.display='none'" />
                 <div>
                     <a href="https://saferidemobility.co.za" class="brand-title">Safe<span>Ride</span></a>
-                    <div class="brand-tag">Mbombela Network</div>
+                    <div class="brand-tag">Mbombela E-Hailing Safety</div>
                 </div>
             </div>
         </div>
-        
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <div class="status-badge">
-                <div class="status-dot"></div>
-                <span id="header-gps-status">Active</span>
-            </div>
+
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            <span id="header-gps-status">Active</span>
         </div>
     </header>
+
     <div id="drawer-overlay" class="drawer-overlay" onclick="toggleDrawer()"></div>
-    <div id="drawer-menu" class="drawer-menu">
+    <aside id="drawer-menu" class="drawer-menu" aria-label="Navigation Drawer">
         <div class="drawer-header">
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <img src="/logo.png" alt="SafeRide Logo" style="height: 28px; width: auto; object-fit: contain;" onerror="this.style.display='none'">
+            <div class="brand-lockup">
+                <img src="assets/saferide-panic-guide.webp" alt="SafeRide Mobility" class="brand-logo-sm" onerror="this.style.display='none'" />
                 <div>
-                    <a href="https://saferidemobility.co.za" class="brand-title" style="font-size: 1.05rem;">Safe<span>Ride</span></a>
-                    <div style="font-size: 0.62rem; color: var(--text-sub);">Safety Console</div>
+                    <a href="https://saferidemobility.co.za" class="brand-title" style="font-size: 1rem;">Safe<span>Ride</span></a>
+                    <div class="brand-tag">Safety Console</div>
                 </div>
             </div>
-            <button class="drawer-close-btn" onclick="toggleDrawer()">✕</button>
+            <button type="button" class="drawer-close-btn" onclick="toggleDrawer()" aria-label="Close navigation menu">✕</button>
         </div>
-        <div class="drawer-section-title">Navigation Tabs</div>
-        <a class="drawer-link" onclick="openDrawerTab('tab-home')">🏠 Home Page</a>
-        <a class="drawer-link" onclick="openDrawerTab('tab-about')">ℹ️ About Us & Values</a>
-        <a class="drawer-link" onclick="openDrawerTab('tab-profile')">🛡️ Driver Profile & SOS</a>
-        <a class="drawer-link" onclick="openDrawerTab('tab-contact')">📞 Contact Details</a>
-        <a class="drawer-link" onclick="openDrawerTab('tab-passengers')">🔍 Passenger Scanner & SOS</a>
-        <div class="drawer-section-title" style="margin-top: 18px;">Quick Actions</div>
-        <a class="drawer-link" onclick="shareLiveTripWhatsApp(); toggleDrawer();">📲 Share Live Trip via WhatsApp</a>
-        <a class="drawer-link" onclick="generateShiftReportCard(); toggleDrawer();">📊 Export Shift Report Card</a>
-        <a class="drawer-link" onclick="showQRCode(); toggleDrawer();">💳 Show Driver QR Badge</a>
-        <a class="drawer-link" onclick="triggerPWAInstall()">📱 Install PWA App</a>
-        <a class="drawer-link" onclick="openPrivacyModal(); toggleDrawer();">🔒 POPIA Privacy Policy</a>
-        <a class="drawer-link" onclick="openTermsModal(); toggleDrawer();">📄 Terms & Conditions</a>
-    </div>
+
+        <div class="drawer-section-title">Navigation</div>
+        <a class="drawer-link" onclick="openDrawerTab('tab-home')"><i class="fas fa-home"></i> Home</a>
+        <a class="drawer-link" onclick="openDrawerTab('tab-about')"><i class="fas fa-shield-alt"></i> About &amp; Values</a>
+        <a class="drawer-link" onclick="openDrawerTab('tab-profile')"><i class="fas fa-user-shield"></i> Driver Profile &amp; SOS</a>
+        <a class="drawer-link" onclick="openDrawerTab('tab-passengers')"><i class="fas fa-qrcode"></i> Passenger Scanner &amp; SOS</a>
+        <a class="drawer-link" onclick="openDrawerTab('tab-contact')"><i class="fas fa-phone-alt"></i> Contact &amp; Control Desk</a>
+
+        <div class="drawer-section-title">Quick Actions</div>
+        <a class="drawer-link" onclick="shareLiveTripWhatsApp(); toggleDrawer();"><i class="fab fa-whatsapp"></i> Share Live Trip</a>
+        <a class="drawer-link" onclick="generateShiftReportCard(); toggleDrawer();"><i class="fas fa-file-alt"></i> Export Shift Report</a>
+        <a class="drawer-link" onclick="showQRCode(); toggleDrawer();"><i class="fas fa-id-badge"></i> Show Driver QR Badge</a>
+        <a class="drawer-link" onclick="triggerPWAInstall()"><i class="fas fa-download"></i> Install App</a>
+        <a class="drawer-link" onclick="openPrivacyModal(); toggleDrawer();"><i class="fas fa-lock"></i> POPIA Privacy Policy</a>
+        <a class="drawer-link" onclick="openTermsModal(); toggleDrawer();"><i class="fas fa-file-contract"></i> Terms of Service</a>
+    </aside>
+
     <main>
         <!-- 1. HOME PAGE TAB -->
         <div id="tab-home" class="tab-section active">
-            <div class="home-hero">
-                <div style="text-align: center; margin-bottom: 12px;">
-                    <img src="/logo.png" alt="SafeRide Mobility Official Logo" style="max-width: 150px; height: auto; filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.4));" onerror="this.style.display='none'">
+            <section class="home-guide-card" aria-labelledby="home-hero-heading">
+                <div class="home-hero-copy">
+                    <div class="home-eyebrow"><i class="fas fa-shield-alt"></i> Safer journeys start here</div>
+                    <h1 id="home-hero-heading" class="home-hero-title">YOUR SAFETY.<br><span>OUR PRIORITY.</span></h1>
+                    <p class="home-hero-description">SafeRide Mobility supports safer e-hailing journeys with driver and passenger emergency tools, live location sharing and safety coordination.</p>
+                    <div class="home-trust-line"><i class="fas fa-check-circle"></i> Built for safer e-hailing journeys in Mbombela</div>
+                    <div class="home-actions">
+                        <button type="button" class="action-btn" onclick="openProfileTab()"><i class="fas fa-bell"></i> View Plans &amp; Subscribe</button>
+                        <button type="button" class="action-btn" style="background:linear-gradient(135deg,var(--accent-red),var(--accent-red-dark));color:#fff;" onclick="switchTab('tab-passengers', document.querySelectorAll('nav .nav-item')[4])"><i class="fas fa-life-ring"></i> Passenger Silent SOS</button>
+                    </div>
+                    <button type="button" class="action-btn" style="width:auto;background:transparent;border:1px solid #435674;color:#e8eef8;" onclick="openProfileTab()"><i class="fas fa-user-shield"></i> Driver SOS &amp; Profile</button>
                 </div>
-                <div class="home-title">Safe<span>Ride</span></div>
-                <div class="home-subtitle">Your Journey, Protected and Empowered.</div>
-                <div class="home-mission">
-                    Empowering independent e-hailing drivers and passengers across Mbombela with real-time armed response and community accountability.
+                <img src="assets/saferide-panic-guide.webp" alt="SafeRide Mobility guide explaining how the panic button works" class="panic-guide-img" loading="eager" />
+            </section>
+
+            <div class="home-section-heading">
+                <h2>How SafeRide Works</h2>
+                <p>Clear emergency coordination for drivers and riders across Mbombela.</p>
+            </div>
+
+            <div class="home-grid-3">
+                <div class="step-card">
+                    <span class="step-badge">1</span>
+                    <h3>Register &amp; Verify</h3>
+                    <p>Drivers complete their vehicle profile, live selfie verification, and active monthly plan for shift tracking.</p>
+                </div>
+                <div class="step-card">
+                    <span class="step-badge">2</span>
+                    <h3>Trigger SOS or Share Trip</h3>
+                    <p>Use the 5-second SOS alert, silent SMS fallback, or live GPS trip link when an urgent situation arises.</p>
+                </div>
+                <div class="step-card">
+                    <span class="step-badge">3</span>
+                    <h3>Control Room &amp; Response</h3>
+                    <p>Live coordinates and ride details are logged for control room coordination and emergency follow-up.</p>
                 </div>
             </div>
-            
-            <div class="sos-card" style="padding: 16px;">
-                <div class="sos-title" style="font-size: 1rem;">Quick Driver SOS Panic</div>
-                <button class="action-btn" style="background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color: white; margin-top: 8px;" onclick="openProfileTab()">🚨 Driver Emergency Console</button>
+
+            <div class="home-section-heading">
+                <h2>Driver Protection Plans</h2>
+                <p>Select a monthly package in the Driver Profile tab when activating your subscription.</p>
             </div>
-            <div class="content-card" style="background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.3);">
-                <div class="card-heading" style="color: var(--accent-red);">📶 Offline Emergency SMS Fallback</div>
-                <div class="card-text">Weak data signal in rural Mbombela pockets? Send an emergency text directly to security via SMS.</div>
-                <button class="action-btn" style="background: var(--accent-red); color: white; font-weight: 900;" onclick="triggerOfflineSMSFallback()">
-                    📩 Send Emergency SMS to PSIRA
-                </button>
-            </div>
-            <div class="info-card" style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3);">
-                <div class="info-left">
-                    <h3 style="color: var(--accent-blue);">Passenger "Trip Share" Link</h3>
-                    <p>Share live tracking via WhatsApp</p>
+
+            <div class="home-grid-3">
+                <div class="plan-card">
+                    <div>
+                        <div class="plan-name">Standard EVO7B</div>
+                        <div class="plan-price">R300 <span>/ month</span></div>
+                        <ul class="plan-features" style="margin-top: 12px;">
+                            <li><i class="fas fa-check"></i> Core driver SOS &amp; live GPS tracking</li>
+                            <li><i class="fas fa-check"></i> Shift status &amp; trip log recording</li>
+                            <li><i class="fas fa-check"></i> Offline SMS emergency fallback</li>
+                        </ul>
+                    </div>
+                    <button type="button" class="action-btn" onclick="openProfileTab()">Select Standard</button>
                 </div>
-                <button class="action-btn" style="width: auto; padding: 8px 14px; font-size: 0.8rem; background: var(--accent-blue); color: white;" onclick="shareLiveTripWhatsApp()">📲 Share</button>
+
+                <div class="plan-card featured">
+                    <div>
+                        <div class="plan-name">PRO EVO4 · Popular</div>
+                        <div class="plan-price">R350 <span>/ month</span></div>
+                        <ul class="plan-features" style="margin-top: 12px;">
+                            <li><i class="fas fa-check"></i> Everything in Standard EVO7B</li>
+                            <li><i class="fas fa-check"></i> Priority control room alert routing</li>
+                            <li><i class="fas fa-check"></i> Shift report &amp; QR badge verification</li>
+                        </ul>
+                    </div>
+                    <button type="button" class="action-btn" onclick="openProfileTab()">Select PRO</button>
+                </div>
+
+                <div class="plan-card">
+                    <div>
+                        <div class="plan-name">PRO MAX EVO6</div>
+                        <div class="plan-price">R400 <span>/ month</span></div>
+                        <ul class="plan-features" style="margin-top: 12px;">
+                            <li><i class="fas fa-check"></i> Everything in PRO EVO4</li>
+                            <li><i class="fas fa-check"></i> Extended hardware &amp; trip audit tools</li>
+                            <li><i class="fas fa-check"></i> Full shift &amp; dispatch support</li>
+                        </ul>
+                    </div>
+                    <button type="button" class="action-btn" onclick="openProfileTab()">Select PRO MAX</button>
+                </div>
+            </div>
+
+            <div class="home-grid-2">
+                <div class="content-card" style="border-color: rgba(239, 68, 68, 0.35);">
+                    <div class="card-heading" style="color: #fca5a5;"><i class="fas fa-sms"></i> Offline Emergency SMS Fallback</div>
+                    <p class="card-text">Low mobile data? Send an SMS with your driver ID, plate number, and live map link.</p>
+                    <button type="button" class="action-btn" style="background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark)); color: #ffffff;" onclick="triggerOfflineSMSFallback()">
+                        Send Emergency SMS
+                    </button>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-left">
+                        <h3>Share Live Trip via WhatsApp</h3>
+                        <p>Send your current GPS coordinates to a trusted contact.</p>
+                    </div>
+                    <button type="button" class="action-btn" style="width: auto; padding: 10px 16px; background: var(--accent-blue); color: #ffffff;" onclick="shareLiveTripWhatsApp()">
+                        <i class="fab fa-whatsapp"></i> Share
+                    </button>
+                </div>
             </div>
         </div>
-        <!-- 2. ABOUT US & CORE VALUES TAB -->
+
+        <!-- 2. ABOUT US & VALUES TAB -->
         <div id="tab-about" class="tab-section">
             <div class="content-card">
-                <div class="card-heading">Company Overview & Mission</div>
-                <div class="card-text">
-                    <strong>SafeRide Mobility (Pty) Ltd</strong> is dedicated to elite tactical armed response and community safety for independent e-hailing drivers and passengers operating across Mbombela, Mpumalanga. We empower vulnerable individual drivers on Bolt, Uber, and Maxim platforms with real-time panic dispatch networks and accountability tools.
-                </div>
+                <div class="card-heading">About SafeRide Mobility</div>
+                <p class="card-text">
+                    <strong>SafeRide Mobility (Pty) Ltd</strong> supports independent e-hailing drivers and passengers in Mbombela, Mpumalanga with real-time emergency alert tools, live location visibility, trip logging, and ride verification.
+                </p>
             </div>
-            <div class="content-card" style="background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.3);">
-                <div class="card-heading" style="color: var(--accent-amber);">🌟 Our Core Values & Principles</div>
-                <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
-                    <div style="font-size: 0.84rem; line-height: 1.4;">
-                        🛡️ <strong style="color: var(--accent-amber);">1. Safety Above All:</strong> Prioritizing human life and physical well-being through direct PSIRA-accredited armed security coordination.
-                    </div>
-                    <div style="font-size: 0.84rem; line-height: 1.4;">
-                        🤝 <strong style="color: var(--accent-amber);">2. Independent Driver Advocacy:</strong> Protecting solo e-hailing operators on Uber, Bolt, and Maxim who lack traditional fleet security backup.
-                    </div>
-                    <div style="font-size: 0.84rem; line-height: 1.4;">
-                        ⚡ <strong style="color: var(--accent-amber);">3. Technical Excellence:</strong> Deploying real-time Firebase cloud databases, Leaflet satellite tracking, offline SMS panic backups, and anti-flooding controls.
-                    </div>
-                    <div style="font-size: 0.84rem; line-height: 1.4;">
-                        👁️ <strong style="color: var(--accent-amber);">4. Transparency & Accountability:</strong> Maintaining permanent audit archives of all resolved incidents, responder badges, and driver trip logs.
-                    </div>
+
+            <div class="home-grid-2">
+                <div class="step-card">
+                    <h3>1. Safety First</h3>
+                    <p>Fast emergency alerts, clear location sharing, and practical tools designed for real road conditions.</p>
+                </div>
+                <div class="step-card">
+                    <h3>2. Independent Driver Support</h3>
+                    <p>Built to help individual e-hailing drivers stay connected and accountable on every shift.</p>
+                </div>
+                <div class="step-card">
+                    <h3>3. Reliable Fallbacks</h3>
+                    <p>Includes live GPS tracking, WhatsApp trip sharing, and offline SMS fallback when data is weak.</p>
+                </div>
+                <div class="step-card">
+                    <h3>4. POPIA Accountability</h3>
+                    <p>Personal and location data is handled for safety coordination, verification, and emergency response.</p>
                 </div>
             </div>
         </div>
-        <!-- 3. DRIVER PROFILE TAB -->
+
+        <!-- 3. DRIVER PROFILE & SOS TAB -->
         <div id="tab-profile" class="tab-section">
             <div class="shift-bar">
-                <span style="font-size: 0.82rem; font-weight: 700;">Driver Shift Status:</span>
+                <span style="font-size: 0.85rem; font-weight: 700;">Driver Shift Status</span>
                 <select id="driver-shift-status" class="shift-select" onchange="updateShiftStatus()">
-                    <option value="ONLINE">🟢 Online & Active</option>
+                    <option value="ONLINE">🟢 Online &amp; Active</option>
                     <option value="ON_TRIP">🟡 On Active Trip</option>
                     <option value="OFFLINE">🔴 Offline</option>
                 </select>
             </div>
-            <div class="sos-card">
-                <div class="sos-title">Driver Emergency Console</div>
-                <div class="sos-subtitle">Connected to Mbombela Control Desk</div>
-                
-                <div class="panic-btn-container">
-                    <button id="main-panic-btn" class="panic-btn" onclick="startCountdown('DRIVER')">
-                        SOS
-                        <span id="panic-btn-sub-label" class="panic-btn-sub">ARMED DISPATCH</span>
+
+            <div class="home-grid-2">
+                <div class="sos-card">
+                    <div class="sos-title">Driver Emergency Console</div>
+                    <div class="sos-subtitle">5-second countdown alert to SafeRide control room</div>
+
+                    <div class="panic-btn-container">
+                        <button type="button" id="main-panic-btn" class="panic-btn" onclick="startCountdown('DRIVER')">
+                            SOS
+                            <span id="panic-btn-sub-label" class="panic-btn-sub">ARMED DISPATCH</span>
+                        </button>
+                    </div>
+
+                    <div id="location-text" class="location-text">📍 Acquiring live GPS coordinates...</div>
+
+                    <div class="ble-status-banner">
+                        <span id="ble-device-name">🔘 BLE Panic Button: Not Connected</span>
+                        <button type="button" class="action-btn" style="padding: 6px 12px; font-size: 0.75rem; width: auto;" onclick="connectBLEHardwareButton()">Pair</button>
+                    </div>
+                </div>
+
+                <div class="map-wrapper">
+                    <div class="card-heading" style="padding-bottom: 8px;">Live GPS &amp; Satellite View</div>
+                    <div id="live-satellite-map"></div>
+                    <div id="live-coords-box" style="font-size: 0.78rem; color: var(--accent-amber); font-weight: 700; text-align: center;">Locating GPS fix...</div>
+                    <button type="button" class="action-btn" style="background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);" onclick="startLiveGPSNavigation()">
+                        <i class="fas fa-location-arrow"></i> Open Current Coordinates in Maps
                     </button>
                 </div>
-                
-                <div id="location-text" class="location-text">📍 Acquiring live GPS coordinates...</div>
-                <div class="ble-status-banner">
-                    <span id="ble-device-name">🔘 BLE Panic Button: Not Connected</span>
-                    <button class="action-btn" style="padding: 4px 10px; font-size: 0.7rem; width: auto;" onclick="connectBLEHardwareButton()">Pair Button</button>
-                </div>
             </div>
-            <!-- TRIP RECORDER & LOGGING SECTION -->
-            <div class="content-card" style="background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.3);">
-                <div class="card-heading" style="color: var(--accent-amber);">🚖 Driver Trip Recorder & History Logger</div>
-                <div class="card-text">Log trip details to save your shift history and build an audit record for security verification.</div>
-                
-                <div class="form-group">
-                    <label>Pickup Location</label>
-                    <input type="text" id="trip-pickup" class="form-control" placeholder="e.g. Mbombela CBD Plaza">
-                </div>
-                <div class="form-group">
-                    <label>Dropoff Location</label>
-                    <input type="text" id="trip-dropoff" class="form-control" placeholder="e.g. Riverside Mall Hub">
-                </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                    <div class="form-group">
-                        <label>Passenger Name</label>
-                        <input type="text" id="trip-pax-name" class="form-control" placeholder="Optional Name">
-                    </div>
-                    <div class="form-group">
-                        <label>Fare Amount (ZAR)</label>
-                        <input type="number" id="trip-fare" class="form-control" placeholder="R120">
-                    </div>
-                </div>
-                <button class="action-btn" style="background: var(--accent-amber); color: black;" onclick="saveTripRecord()">💾 Log Trip Record</button>
-                <div style="margin-top: 10px; font-size: 0.8rem; font-weight: 700; color: white;">Recent Saved Trips:</div>
-                <div id="trip-history-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;">
-                    <div style="font-size: 0.75rem; color: var(--text-sub); text-align: center;">No trip logs recorded for this shift yet.</div>
-                </div>
-            </div>
-            <div class="content-card" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3);">
-                <div class="card-heading" style="color: var(--accent-green);">📊 Shift Security Report Card</div>
-                <button class="action-btn" style="background: var(--accent-green); color: white; font-weight: 900;" onclick="generateShiftReportCard()">📋 Generate & Share Report</button>
-            </div>
-            <div class="map-wrapper">
-                <h3 style="color:#ffffff; font-size: 0.95rem;">Mbombela Satellite Map</h3>
-                <div id="live-satellite-map"></div>
-                <div id="live-coords-box" style="font-size: 0.75rem; color: var(--accent-amber); font-weight: 700; text-align: center;">Locating fix...</div>
-                <button class="action-btn" style="margin-top: 6px; background: rgba(16,185,129,0.15); color: var(--accent-green); border: 1px solid rgba(16,185,129,0.3);" onclick="startLiveGPSNavigation()">📍 Route to My Live GPS</button>
-            </div>
+
             <div class="content-card">
-                <div class="card-heading">Driver Profile & Vehicle Information</div>
-                
-                <!-- LIVE CAMERA-ONLY SELFIE SECTION -->
+                <div class="card-heading">Driver Profile &amp; Live Selfie Verification</div>
+
                 <div class="form-group">
-                    <label style="color: var(--accent-amber); font-weight: 700;">📸 Live Camera Verification Selfie (No Gallery Uploads)</label>
-                    
-                    <div style="position: relative; width: 100%; max-width: 260px; margin: 0 auto; background: #000; border-radius: 12px; overflow: hidden; border: 2px solid var(--accent-amber);">
-                        <video id="camera-stream" autoplay playsinline style="width: 100%; height: 200px; object-fit: cover; display: none;"></video>
+                    <label>Live Camera Selfie (Required for Profile Save)</label>
+                    <div style="width: 100%; max-width: 260px; margin: 0 auto; background: #070b14; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color);">
+                        <video id="camera-stream" autoplay playsinline style="width: 100%; height: 190px; object-fit: cover; display: none;"></video>
                         <canvas id="camera-canvas" style="display: none;"></canvas>
                     </div>
-                    <div style="display: flex; gap: 8px; margin-top: 10px;">
-                        <button type="button" class="action-btn" style="background: var(--accent-blue); color: white; padding: 10px; font-size: 0.8rem;" onclick="startLiveCamera()">📷 Turn On Camera</button>
-                        <button type="button" class="action-btn" style="background: var(--accent-green); color: white; padding: 10px; font-size: 0.8rem;" onclick="captureLiveSelfie()">📸 Capture Live Photo</button>
+                    <div class="home-actions" style="margin-top: 8px;">
+                        <button type="button" class="action-btn" style="background: var(--accent-blue); color: #ffffff;" onclick="startLiveCamera()"><i class="fas fa-video"></i> Start Camera</button>
+                        <button type="button" class="action-btn" style="background: var(--accent-green); color: #07130e;" onclick="captureLiveSelfie()"><i class="fas fa-camera"></i> Capture Photo</button>
                     </div>
                     <div id="selfie-preview-container" style="margin-top: 10px; text-align: center; display: none;">
-                        <img id="selfie-preview-img" src="" alt="Captured Selfie" style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-green); margin: 0 auto;">
-                        <div style="font-size: 0.75rem; color: var(--accent-green); font-weight: 700; margin-top: 4px;">✔ Live Selfie Locked & Verified</div>
+                        <img id="selfie-preview-img" src="" alt="Captured Driver Selfie" style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-green); margin: 0 auto;" />
+                        <div style="font-size: 0.75rem; color: #34d399; font-weight: 700; margin-top: 4px;">Live Selfie Ready</div>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>Full Name & Surname</label>
-                    <input type="text" id="reg-name" class="form-control" placeholder="e.g. Sipho Dlamini">
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="reg-name">Full Name</label>
+                        <input type="text" id="reg-name" class="form-control" placeholder="e.g. Sipho Dlamini" />
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-phone">Phone Number</label>
+                        <input type="tel" id="reg-phone" class="form-control" placeholder="+27821234567" />
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-plate">Vehicle Registration Plate</label>
+                        <input type="text" id="reg-plate" class="form-control" placeholder="e.g. MP 123-456" />
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-tier">Protection Plan</label>
+                        <select id="reg-tier" class="form-control">
+                            <option value="Standard EVO7B (R300/mo)">Standard EVO7B - R300/mo</option>
+                            <option value="PRO EVO4 (R350/mo)">PRO EVO4 - R350/mo</option>
+                            <option value="PRO MAX EVO6 (R400/mo)">PRO MAX EVO6 - R400/mo</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>Driver Phone Number</label>
-                    <input type="text" id="reg-phone" class="form-control" placeholder="+27821234567">
-                </div>
-                <div class="form-group">
-                    <label>Vehicle Plate Number</label>
-                    <input type="text" id="reg-plate" class="form-control" placeholder="MP 123-456">
-                </div>
-                <div class="form-group">
-                    <label style="color:var(--accent-amber); font-weight:700;">Protection Plan Package</label>
-                    <select id="reg-tier" class="form-control">
-                        <option value="Standard EVO7B (R300/mo)">Standard EVO7B - R300/mo</option>
-                        <option value="PRO EVO4 (R350/mo)">PRO EVO4 - R350/mo</option>
-                        <option value="PRO MAX EVO6 (R400/mo)">PRO MAX EVO6 - R400/mo</option>
-                    </select>
-                </div>
-                
-                <div class="form-group" style="margin: 10px 0; font-size: 0.78rem; color: var(--text-sub); display: flex; flex-direction: row; align-items: flex-start; gap: 8px;">
-                    <input type="checkbox" id="popia-consent" name="popia_consent" required style="margin-top: 3px; cursor: pointer; accent-color: var(--accent-amber);">
-                    <label for="popia-consent" style="line-height: 1.4; cursor: pointer; color: var(--text-sub);">
-                        I consent to SafeRide Mobility collecting and processing my personal information in accordance with the <button type="button" onclick="openPrivacyModal()" style="color: var(--accent-amber); text-decoration: underline; background:none; border:none; font-size:0.78rem; padding:0; cursor:pointer;">POPIA Privacy Policy</button> for emergency dispatch and service delivery.
+
+                <div class="form-group" style="margin: 6px 0 12px;">
+                    <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-weight: 500; color: var(--text-sub);">
+                        <input type="checkbox" id="popia-consent" required style="margin-top: 3px; accent-color: var(--accent-amber);" />
+                        <span>I consent to SafeRide Mobility processing my profile and location details under the <button type="button" onclick="openPrivacyModal()">POPIA Privacy Policy</button> for safety and dispatch services.</span>
                     </label>
                 </div>
-                <button class="action-btn" onclick="saveDriverRegistration()">Save Profile & Sync</button>
+
+                <button type="button" class="action-btn" onclick="saveDriverRegistration()"><i class="fas fa-save"></i> Save Profile &amp; Sync</button>
             </div>
-            <div class="content-card" style="background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.2);">
-                <div class="card-heading" style="color: var(--accent-blue);">💳 Paystack Secure Subscription</div>
-                <div class="card-text">Securely activate your monthly recurring driver subscription via Paystack checkout.</div>
-                
-                <div class="form-group">
-                    <label>Subscription Tier Selection</label>
-                    <select id="paystack-plan-select" class="form-control">
-                        <option value="STANDARD">Standard EVO7B - R300.00 / month</option>
-                        <option value="PRO" selected>PRO EVO4 - R350.00 / month</option>
-                        <option value="PRO_MAX">PRO MAX EVO6 - R400.00 / month</option>
-                    </select>
+
+            <div class="home-grid-2">
+                <div class="content-card">
+                    <div class="card-heading">Monthly Subscription (Paystack)</div>
+                    <p class="card-text">Activate or manage your monthly driver protection subscription.</p>
+                    <div class="form-group">
+                        <label for="paystack-plan-select">Select Plan</label>
+                        <select id="paystack-plan-select" class="form-control">
+                            <option value="STANDARD">Standard EVO7B - R300.00 / month</option>
+                            <option value="PRO" selected>PRO EVO4 - R350.00 / month</option>
+                            <option value="PRO_MAX">PRO MAX EVO6 - R400.00 / month</option>
+                        </select>
+                    </div>
+                    <button type="button" class="action-btn" style="background: var(--accent-blue); color: #ffffff;" onclick="initiatePaystackSubscription()">
+                        <i class="fas fa-credit-card"></i> Subscribe via Paystack
+                    </button>
                 </div>
-                
-                <button class="action-btn" style="background: var(--accent-blue); color: white;" onclick="initiatePaystackSubscription()">
-                  Subscribe via Paystack
-                </button>
+
+                <div class="content-card">
+                    <div class="card-heading">Trip Log &amp; Shift Report</div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="trip-pickup">Pickup</label>
+                            <input type="text" id="trip-pickup" class="form-control" placeholder="Pickup point" />
+                        </div>
+                        <div class="form-group">
+                            <label for="trip-dropoff">Dropoff</label>
+                            <input type="text" id="trip-dropoff" class="form-control" placeholder="Dropoff point" />
+                        </div>
+                        <div class="form-group">
+                            <label for="trip-pax-name">Passenger (Optional)</label>
+                            <input type="text" id="trip-pax-name" class="form-control" placeholder="Passenger name" />
+                        </div>
+                        <div class="form-group">
+                            <label for="trip-fare">Fare (ZAR)</label>
+                            <input type="number" id="trip-fare" class="form-control" placeholder="120" />
+                        </div>
+                    </div>
+                    <div class="home-actions">
+                        <button type="button" class="action-btn" onclick="saveTripRecord()"><i class="fas fa-plus"></i> Log Trip</button>
+                        <button type="button" class="action-btn" style="background: var(--accent-green); color: #06130d;" onclick="generateShiftReportCard()"><i class="fas fa-share-square"></i> Shift Report</button>
+                    </div>
+                    <div id="trip-history-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 170px; overflow-y: auto;">
+                        <div style="font-size: 0.78rem; color: var(--text-sub); text-align: center;">No trip logs recorded yet.</div>
+                    </div>
+                </div>
             </div>
         </div>
-        <!-- 4. CONTACT DETAILS TAB -->
-        <div id="tab-contact" class="tab-section">
-            <div class="content-card" style="text-align: center; padding: 24px 16px;">
-                <div class="card-heading" style="border: none; text-align: center;">Control Room & Official Mailboxes</div>
-                <div class="card-text" style="margin-top: 4px;">Mbombela Operations Desk: Active 24/7</div>
-                
-                <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
-                    <a href="tel:+27821234567" class="action-btn" style="background: var(--accent-green); color: black;">📞 Call Control Desk Now</a>
-                    <a href="https://wa.me/+27821234567" target="_blank" class="action-btn" style="background: #25D366; color: black;">💬 WhatsApp Control Desk</a>
+
+        <!-- 4. PASSENGERS SCANNER & SILENT SOS TAB -->
+        <div id="tab-passengers" class="tab-section">
+            <div class="content-card" style="border-color: rgba(239, 68, 68, 0.4);">
+                <div class="card-heading" style="color: var(--accent-red);">🚨 Passenger Silent SOS</div>
+                <div class="card-text">
+                    Discreetly send trip and live GPS details to the SafeRide control room and Fidelity response, plus prepare silent SMS or automated voice scripts for 10111 and 112.
                 </div>
-                <div class="contact-grid" style="margin-top: 18px; text-align: left;">
-                    <div style="font-size: 0.82rem; font-weight: 700; color: var(--accent-amber); margin-bottom: 4px;">Official Domain Desks (@saferidemobility.co.za):</div>
-                    
+                <ul class="status-list">
+                    <li><strong>Driver / Ride:</strong> <span id="pax-sos-driver">Unverified Ride</span></li>
+                    <li><strong>Vehicle:</strong> <span id="pax-sos-vehicle">Plate N/A</span></li>
+                    <li><strong>Live GPS:</strong> <span id="pax-sos-gps" class="badge-live">-25.47530, 30.96940</span></li>
+                </ul>
+                <div class="form-group" style="margin-bottom: 10px;">
+                    <label for="pax-trusted-contact">Silent SMS Fallback Number (Optional)</label>
+                    <input type="tel" id="pax-trusted-contact" class="form-control" placeholder="+27821234567" onchange="savePassengerTrustedContact()" />
+                </div>
+                <button type="button" class="action-btn" style="background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark)); color: #ffffff; padding: 13px;" onclick="triggerPassengerSilentSOS()">
+                    🚨 Trigger Silent SOS
+                </button>
+                <div id="passenger-sos-status" class="alert-box" role="status"></div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="close-btn" style="margin-top: 0;" onclick="preparePassengerVoiceCall('10111')">10111 Voice Script</button>
+                    <button type="button" class="close-btn" style="margin-top: 0;" onclick="preparePassengerVoiceCall('112')">112 Voice Script</button>
+                </div>
+                <div id="passenger-voice-readout" class="alert-box" style="background: var(--bg-card-alt); border-color: var(--border-color); color: var(--accent-amber);">
+                    <span id="passenger-voice-readout-text"></span>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-heading">QR Ride Verification</div>
+                <div class="card-text">Scan the driver's QR verification badge to confirm trip details before or during your ride.</div>
+                <div style="padding: 8px; background: var(--bg-card-alt); border-radius: 12px; border: 1px solid var(--border-color);">
+                    <div id="qr-reader"></div>
+                    <div id="scanner-result" style="margin-top: 10px; font-size: 0.82rem; color: var(--accent-green); font-weight: 700; text-align: center;">Point camera at driver QR badge...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- 5. CONTACT & CONTROL DESK TAB -->
+        <div id="tab-contact" class="tab-section">
+            <div class="content-card" style="text-align: center;">
+                <div class="card-heading" style="border: none; text-align: center;">Control Room &amp; Support Contacts</div>
+                <p class="card-text">SafeRide Mobility · Mbombela, Mpumalanga</p>
+
+                <div class="home-actions" style="max-width: 520px; margin: 8px auto 0;">
+                    <a href="tel:+27821234567" class="action-btn" style="background: var(--accent-green); color: #06130d;"><i class="fas fa-phone"></i> Call Control Desk</a>
+                    <a href="https://wa.me/27821234567" target="_blank" rel="noopener noreferrer" class="action-btn" style="background: #25D366; color: #06130d;"><i class="fab fa-whatsapp"></i> WhatsApp Desk</a>
+                </div>
+
+                <div class="contact-grid" style="text-align: left;">
                     <a href="mailto:support@saferidemobility.co.za?subject=SafeRide%20Support%20Inquiry" class="contact-item">
                         <i class="fas fa-headset"></i>
                         <div>
-                            <strong style="font-size: 0.88rem; display: block;">Driver & App Support</strong>
+                            <strong style="font-size: 0.88rem; display: block;">Support</strong>
                             <small style="color: var(--text-sub);">support@saferidemobility.co.za</small>
                         </div>
                     </a>
-                    <a href="mailto:dispatch@saferidemobility.co.za?subject=URGENT:%20Dispatch%20Query" class="contact-item">
+                    <a href="mailto:dispatch@saferidemobility.co.za?subject=Dispatch%20Inquiry" class="contact-item">
                         <i class="fas fa-shield-alt" style="color: var(--accent-red);"></i>
                         <div>
-                            <strong style="font-size: 0.88rem; display: block;">Control Room Desk</strong>
+                            <strong style="font-size: 0.88rem; display: block;">Dispatch</strong>
                             <small style="color: var(--text-sub);">dispatch@saferidemobility.co.za</small>
                         </div>
                     </a>
-                    <a href="mailto:admin@saferidemobility.co.za?subject=Executive%20Inquiry" class="contact-item">
+                    <a href="mailto:admin@saferidemobility.co.za?subject=Admin%20Inquiry" class="contact-item">
                         <i class="fas fa-briefcase"></i>
                         <div>
-                            <strong style="font-size: 0.88rem; display: block;">Executive & Legal Office</strong>
+                            <strong style="font-size: 0.88rem; display: block;">Admin</strong>
                             <small style="color: var(--text-sub);">admin@saferidemobility.co.za</small>
                         </div>
                     </a>
                 </div>
             </div>
         </div>
-        <!-- 5. PASSENGERS SCANNER TAB -->
-        <div id="tab-passengers" class="tab-section">
-            <div class="content-card" style="background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.3);">
-                <div class="card-heading" style="color: var(--accent-red);">🚨 Passenger Emergency SOS Panic</div>
-                <div class="card-text">
-                    Feeling threatened or unsafe during your ride? Use the 5-second countdown SOS or send a discreet silent SOS alert with live trip &amp; GPS details.
-                </div>
-                <div class="trip-item" style="background: rgba(17, 24, 39, 0.85);">
-                    <div><strong style="color: var(--accent-amber);">Ride Context:</strong> <span id="pax-sos-driver">Unverified Ride (UNVERIFIED)</span></div>
-                    <div><strong style="color: var(--accent-amber);">Vehicle:</strong> <span id="pax-sos-vehicle">Plate N/A</span></div>
-                    <div><strong style="color: var(--accent-amber);">Live GPS:</strong> <span id="pax-sos-gps">-25.47530, 30.96940</span></div>
-                </div>
-                <div class="form-group" style="margin-top: 6px; margin-bottom: 6px;">
-                    <label for="pax-trusted-contact">Trusted Contact Number (Optional Silent SMS)</label>
-                    <input type="tel" id="pax-trusted-contact" class="form-control" placeholder="+27821234567" onchange="savePassengerTrustedContact()">
-                </div>
-                <button class="action-btn" style="background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color: white; font-weight: 900; padding: 14px;" onclick="startCountdown('PASSENGER')">
-                    🚨 TRIGGER PASSENGER EMERGENCY SOS (5s)
-                </button>
-                <button class="action-btn" style="background: var(--bg-card-alt); color: #ffffff; border: 1px solid var(--border-color); font-weight: 800; padding: 12px;" onclick="triggerPassengerSilentSOS()">
-                    🤫 Send Silent SOS &amp; SMS Alert
-                </button>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                    <a href="tel:10111" class="action-btn" style="background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.8rem;" onclick="preparePassengerVoiceCall('10111')">📞 Call 10111 (SAPS)</a>
-                    <a href="tel:112" class="action-btn" style="background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.8rem;" onclick="preparePassengerVoiceCall('112')">📞 Call 112 (Emergency)</a>
-                </div>
-                <div id="passenger-sos-status" class="trip-item" style="display: none; border-color: var(--accent-green); color: var(--text-main);"></div>
-                <div id="passenger-voice-readout" class="trip-item" style="display: none; border-color: var(--accent-blue); color: var(--text-sub);">
-                    <strong style="color: var(--accent-blue);">Dispatch Script:</strong>
-                    <span id="passenger-voice-readout-text"></span>
-                </div>
-            </div>
-            <div class="content-card" style="background: rgba(37, 211, 102, 0.08); border: 1px solid rgba(37, 211, 102, 0.3);">
-                <div class="card-heading" style="color: var(--accent-green);">📱 Share My Current Trip</div>
-                <button class="action-btn" style="background: #25D366; color: black; font-weight: 900; margin-top: 6px;" onclick="shareLiveTripWhatsApp()">📲 Share via WhatsApp</button>
-            </div>
-            <div class="content-card">
-                <div class="card-heading">Ride Verification Scanner</div>
-                <div style="padding: 10px; background: var(--bg-card-alt); border-radius: 12px; border: 1px solid var(--border-color);">
-                    <div id="qr-reader"></div>
-                    <div id="scanner-result" style="margin-top: 12px; font-size: 0.85rem; color: var(--accent-green); font-weight: 700; text-align: center;">Point camera at driver QR badge...</div>
-                </div>
-            </div>
-        </div>
     </main>
+
     <div class="popia-footer">
         <p>© 2026 SafeRide Mobility (Pty) Ltd. All rights reserved.</p>
         <p style="margin-top: 4px;">
@@ -722,62 +1221,69 @@
             <button type="button" onclick="openTermsModal()">Terms of Service</button>
         </p>
     </div>
-    <div id="popia-cookie-banner" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; background-color: #111827; color: #f3f4f6; padding: 14px 16px; z-index: 9999; border-top: 2px solid #f59e0b; box-shadow: 0 -4px 15px rgba(0,0,0,0.8); font-size: 0.8rem;">
-        <div style="max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;">
-            <p style="margin: 0; line-height: 1.4;">
-                We use cookies and process personal data under <strong>POPIA</strong> to ensure emergency safety coordination. Read our <button type="button" onclick="openPrivacyModal()" style="color: #f59e0b; text-decoration: underline; background:none; border:none; font-size:0.8rem; cursor:pointer; padding:0;">Privacy Policy</button>.
+
+    <div id="popia-cookie-banner" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; background-color: #11192c; color: var(--text-main); padding: 14px 16px; z-index: 9999; border-top: 2px solid var(--accent-amber); box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.65); font-size: 0.82rem;">
+        <div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+            <p style="margin: 0; line-height: 1.45; flex: 1 1 280px;">
+                We process personal and location data in line with <strong>POPIA</strong> for safety coordination and emergency alerts. See our <button type="button" onclick="openPrivacyModal()">Privacy Policy</button>.
             </p>
             <div style="display: flex; gap: 8px;">
-                <button onclick="acceptPopiaCookies()" style="flex: 1; background-color: #f59e0b; color: #000; border: none; padding: 8px; font-size: 0.8rem; font-weight: bold; border-radius: 6px; cursor: pointer;">Accept All</button>
-                <button onclick="declinePopiaCookies()" style="flex: 1; background-color: #374151; color: #fff; border: 1px solid #4b5563; padding: 8px; font-size: 0.8rem; border-radius: 6px; cursor: pointer;">Decline Non-Essential</button>
+                <button type="button" onclick="acceptPopiaCookies()" style="background-color: var(--accent-amber); color: #090e1a; border: none; padding: 8px 14px; font-size: 0.8rem; font-weight: 800; border-radius: 8px; cursor: pointer;">Accept</button>
+                <button type="button" onclick="declinePopiaCookies()" style="background-color: var(--bg-card-alt); color: #ffffff; border: 1px solid var(--border-color); padding: 8px 14px; font-size: 0.8rem; font-weight: 600; border-radius: 8px; cursor: pointer;">Decline Non-Essential</button>
             </div>
         </div>
     </div>
-    <div id="countdown-box" class="overlay-screen" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:200; justify-content:center; align-items:center; flex-direction:column; gap:12px;">
-        <div style="font-size:0.85rem; font-weight:700; color:white;" id="countdown-title">DISPATCHING SOS IN</div>
-        <div id="countdown-num" style="font-size:3.5rem; font-weight:900; color:var(--accent-red);">5</div>
-        <button class="action-btn" style="background:var(--bg-card-alt); color:white; width:200px;" onclick="cancelCountdown()">CANCEL ALERT</button>
+
+    <div id="countdown-box" style="display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92); z-index: 200; justify-content: center; align-items: center; flex-direction: column; gap: 14px; padding: 20px;">
+        <div style="font-size: 0.9rem; font-weight: 800; color: #ffffff; letter-spacing: 0.04em;" id="countdown-title">DISPATCHING SOS IN</div>
+        <div id="countdown-num" style="font-size: 3.6rem; font-weight: 900; color: var(--accent-red);">5</div>
+        <button type="button" class="action-btn" style="background: var(--bg-card-alt); color: #ffffff; border: 1px solid var(--border-color); width: 210px;" onclick="cancelCountdown()">Cancel Alert</button>
     </div>
+
     <div id="qr-modal" class="modal">
         <div class="modal-content">
-            <h3 style="color:#ffffff;">Driver Verification Badge</h3>
-            <div id="qrcode-canvas" style="margin: 16px 0; padding: 10px; background: white; border-radius: 12px;"></div>
-            <div id="qr-driver-info" style="font-size: 0.8rem; color: var(--text-sub); margin-bottom: 10px;"></div>
-            <button class="action-btn" style="background: rgba(16,185,129,0.15); color: var(--accent-green); border: 1px solid rgba(16,185,129,0.3); margin-bottom: 6px;" onclick="writeToNFCTag()">📡 Write to NFC Tag</button>
-            <button class="close-btn" onclick="closeQRCode()">Close Badge</button>
+            <h3 style="color: #ffffff;">Driver Verification Badge</h3>
+            <div id="qrcode-canvas" style="margin: 16px 0; padding: 10px; background: #ffffff; border-radius: 12px;"></div>
+            <div id="qr-driver-info" style="font-size: 0.82rem; color: var(--text-sub); margin-bottom: 10px;"></div>
+            <button type="button" class="action-btn" style="background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); margin-bottom: 6px;" onclick="writeToNFCTag()">Write to NFC Tag</button>
+            <button type="button" class="close-btn" onclick="closeQRCode()">Close Badge</button>
         </div>
     </div>
+
     <div id="privacy-modal" class="modal">
         <div class="modal-content" style="text-align: left;">
-            <h3 style="color: var(--accent-amber); margin-bottom: 10px;">🔒 POPIA Privacy Policy</h3>
-            <div style="font-size: 0.8rem; color: var(--text-sub); line-height: 1.5; margin-bottom: 14px;">
-                <p><strong>SafeRide Mobility (Pty) Ltd</strong> complies fully with the Protection of Personal Information Act (POPIA) of South Africa.</p><br>
-                <p><strong>1. Data Collection:</strong> We collect your name, phone number, vehicle plate details, live camera selfie photo, and GPS coordinates strictly for emergency dispatch and fleet verification.</p><br>
-                <p><strong>2. Emergency Sharing:</strong> In the event of an SOS trigger, location details are shared with PSIRA-accredited armed response providers and control desk dispatchers.</p><br>
-                <p><strong>3. Data Protection:</strong> Your personal data is encrypted and stored securely within Firebase Realtime Database and will never be sold or used for marketing without your consent.</p>
+            <h3 style="color: var(--accent-amber); margin-bottom: 10px;">POPIA Privacy Policy</h3>
+            <div style="font-size: 0.82rem; color: var(--text-sub); line-height: 1.55; margin-bottom: 14px;">
+                <p><strong>SafeRide Mobility (Pty) Ltd</strong> processes personal information in accordance with South Africa's Protection of Personal Information Act (POPIA).</p><br />
+                <p><strong>1. Information Collected:</strong> Name, phone number, vehicle registration details, live camera verification photo, trip logs, and GPS location data used for emergency coordination and verification.</p><br />
+                <p><strong>2. Emergency &amp; Operational Use:</strong> Location and ride details are shared with control room operators and response partners when an alert is triggered or a ride is shared.</p><br />
+                <p><strong>3. Storage &amp; Protection:</strong> Data is stored in Firebase Realtime Database for operational and safety purposes and is not sold for third-party marketing.</p>
             </div>
-            <button class="close-btn" onclick="closePrivacyModal()">Close Privacy Notice</button>
+            <button type="button" class="close-btn" onclick="closePrivacyModal()">Close Privacy Notice</button>
         </div>
     </div>
+
     <div id="terms-modal" class="modal">
         <div class="modal-content" style="text-align: left;">
-            <h3 style="color: var(--accent-amber); margin-bottom: 10px;">📄 Terms of Service</h3>
-            <div style="font-size: 0.8rem; color: var(--text-sub); line-height: 1.5; margin-bottom: 14px;">
-                <p><strong>SafeRide Mobility Service Terms</strong></p><br>
-                <p><strong>1. Driver Subscriptions:</strong> Active monthly Paystack subscription is required to unlock driver panic tracking, shift logging, and control desk response features.</p><br>
-                <p><strong>2. Operational Coverage:</strong> Armed response dispatch services are currently active across Mbombela, Mpumalanga and surrounding operational zones.</p><br>
-                <p><strong>3. Abuse Policy:</strong> Repeated false alarms or misuse of the SOS emergency dispatch system may lead to driver membership suspension or fines.</p>
+            <h3 style="color: var(--accent-amber); margin-bottom: 10px;">Terms of Service</h3>
+            <div style="font-size: 0.82rem; color: var(--text-sub); line-height: 1.55; margin-bottom: 14px;">
+                <p><strong>SafeRide Mobility Service Terms</strong></p><br />
+                <p><strong>1. Subscriptions:</strong> An active monthly Paystack subscription is required for full driver shift tracking, trip logging, and dispatch features.</p><br />
+                <p><strong>2. Service Area:</strong> Operations focus on Mbombela, Mpumalanga and surrounding routes.</p><br />
+                <p><strong>3. Responsible Use:</strong> False or abusive SOS alerts may result in account suspension.</p>
             </div>
-            <button class="close-btn" onclick="closeTermsModal()">Close Terms</button>
+            <button type="button" class="close-btn" onclick="closeTermsModal()">Close Terms</button>
         </div>
     </div>
-    <nav>
-        <button class="nav-item active" onclick="switchTab('tab-home', this)"><span>Home</span></button>
-        <button class="nav-item" onclick="switchTab('tab-about', this)"><span>About</span></button>
-        <button class="nav-item" onclick="switchTab('tab-profile', this)"><span>Profile</span></button>
-        <button class="nav-item" onclick="switchTab('tab-contact', this)"><span>Contact</span></button>
-        <button class="nav-item" onclick="switchTab('tab-passengers', this)"><span>Passengers</span></button>
+
+    <nav aria-label="Primary Navigation">
+        <button type="button" class="nav-item active" onclick="switchTab('tab-home', this)"><span>Home</span></button>
+        <button type="button" class="nav-item" onclick="switchTab('tab-about', this)"><span>About</span></button>
+        <button type="button" class="nav-item" onclick="switchTab('tab-profile', this)"><span>Profile</span></button>
+        <button type="button" class="nav-item" onclick="switchTab('tab-passengers', this)"><span>Passengers</span></button>
+        <button type="button" class="nav-item" onclick="switchTab('tab-contact', this)"><span>Contact</span></button>
     </nav>
+
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyBPzlK3G-EK7vUjFAK8Qq0GR-reoMFvLqs",
@@ -791,6 +1297,7 @@
         };
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
+
         let currentLat = -25.4753;
         let currentLng = 30.9694;
         let gpsWatchId = null;
@@ -805,12 +1312,15 @@
         let deferredPrompt = null;
         let liveCameraStream = null;
         let capturedSelfieBase64 = '';
+        let scannedRideInfo = null;
+        let passengerSosLocked = false;
 
         document.addEventListener('DOMContentLoaded', () => {
             loadDriverRegistration();
             startLiveGPSWatch();
             registerServiceWorker();
             renderTripHistory();
+            refreshPassengerSosSummary();
             checkPopiaConsent();
             checkUrlPaymentReturn();
         });
@@ -823,11 +1333,14 @@
 
         async function startLiveCamera() {
             try {
+                if (liveCameraStream) {
+                    liveCameraStream.getTracks().forEach(track => track.stop());
+                }
                 const videoElement = document.getElementById('camera-stream');
                 videoElement.style.display = 'block';
-                liveCameraStream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } }, 
-                    audio: false 
+                liveCameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } },
+                    audio: false
                 });
                 videoElement.srcObject = liveCameraStream;
             } catch (err) {
@@ -839,9 +1352,8 @@
         function captureLiveSelfie() {
             const videoElement = document.getElementById('camera-stream');
             const canvas = document.getElementById('camera-canvas');
-            
             if (!liveCameraStream) {
-                alert('Please tap "Turn On Camera" first.');
+                alert('Please tap "Start Camera" first.');
                 return;
             }
             canvas.width = videoElement.videoWidth || 300;
@@ -849,10 +1361,10 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
             capturedSelfieBase64 = canvas.toDataURL('image/jpeg', 0.8);
-            const previewImg = document.getElementById('selfie-preview-img');
-            previewImg.src = capturedSelfieBase64;
+            document.getElementById('selfie-preview-img').src = capturedSelfieBase64;
             document.getElementById('selfie-preview-container').style.display = 'block';
             liveCameraStream.getTracks().forEach(track => track.stop());
+            liveCameraStream = null;
             videoElement.style.display = 'none';
             alert('✅ Live selfie captured successfully!');
         }
@@ -864,17 +1376,17 @@
         function openProfileTab() { switchTab('tab-profile', document.querySelectorAll('nav .nav-item')[2] || null); }
 
         function checkPopiaConsent() {
-            if (!localStorage.getItem("popia_consent")) {
-                document.getElementById("popia-cookie-banner").style.display = "block";
+            if (!localStorage.getItem('popia_consent')) {
+                document.getElementById('popia-cookie-banner').style.display = 'block';
             }
         }
         function acceptPopiaCookies() {
-            localStorage.setItem("popia_consent", "accepted");
-            document.getElementById("popia-cookie-banner").style.display = "none";
+            localStorage.setItem('popia_consent', 'accepted');
+            document.getElementById('popia-cookie-banner').style.display = 'none';
         }
         function declinePopiaCookies() {
-            localStorage.setItem("popia_consent", "declined");
-            document.getElementById("popia-cookie-banner").style.display = "none";
+            localStorage.setItem('popia_consent', 'declined');
+            document.getElementById('popia-cookie-banner').style.display = 'none';
         }
 
         window.addEventListener('beforeinstallprompt', (e) => {
@@ -883,7 +1395,7 @@
         });
 
         function registerServiceWorker() {
-            if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(e => {});
+            if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
         }
 
         function triggerPWAInstall() {
@@ -891,7 +1403,7 @@
                 deferredPrompt.prompt();
                 deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
             } else {
-                alert("To install SafeRide, tap browser menu and select 'Add to Home Screen'.");
+                alert("To install SafeRide, open your browser menu and choose 'Add to Home Screen'.");
             }
         }
 
@@ -905,10 +1417,10 @@
             }
             db.ref('drivers/' + driverId).once('value', (snapshot) => {
                 const driverData = snapshot.val();
-                if (driverData && driverData.subscriptionStatus === "ACTIVE") {
+                if (driverData && driverData.subscriptionStatus === 'ACTIVE') {
                     callbackAction();
                 } else {
-                    alert("🔒 Access Restricted: Your SafeRide Driver Subscription is inactive. Please subscribe via Paystack below to unlock shift tracking and SOS protection.");
+                    alert("🔒 Your SafeRide Driver Subscription is inactive. Please subscribe via Paystack to unlock shift tracking and SOS.");
                     openProfileTab();
                 }
             });
@@ -916,31 +1428,30 @@
 
         function saveTripRecord() {
             checkDriverSubscription(() => {
-                const pickup = document.getElementById('trip-pickup').value;
-                const dropoff = document.getElementById('trip-dropoff').value;
-                const paxName = document.getElementById('trip-pax-name').value || 'Passenger';
-                const fare = document.getElementById('trip-fare').value || '0';
+                const pickup = document.getElementById('trip-pickup').value.trim();
+                const dropoff = document.getElementById('trip-dropoff').value.trim();
+                const paxName = document.getElementById('trip-pax-name').value.trim() || 'Passenger';
+                const fare = document.getElementById('trip-fare').value.trim() || '0';
                 if (!pickup || !dropoff) {
-                    alert('Please enter pickup and dropoff locations.');
+                    alert('Please enter both pickup and dropoff locations.');
                     return;
                 }
                 const trips = JSON.parse(localStorage.getItem('saferide_trip_logs') || '[]');
-                const newTrip = {
+                trips.unshift({
                     id: 'TRIP-' + Date.now(),
-                    pickup: pickup,
-                    dropoff: dropoff,
-                    paxName: paxName,
-                    fare: fare,
+                    pickup,
+                    dropoff,
+                    paxName,
+                    fare,
                     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                };
-                trips.unshift(newTrip);
+                });
                 localStorage.setItem('saferide_trip_logs', JSON.stringify(trips));
                 document.getElementById('trip-pickup').value = '';
                 document.getElementById('trip-dropoff').value = '';
                 document.getElementById('trip-pax-name').value = '';
                 document.getElementById('trip-fare').value = '';
                 renderTripHistory();
-                alert('✅ Trip record saved successfully!');
+                alert('✅ Trip record saved!');
             });
         }
 
@@ -949,31 +1460,27 @@
             if (!listContainer) return;
             const trips = JSON.parse(localStorage.getItem('saferide_trip_logs') || '[]');
             if (trips.length === 0) {
-                listContainer.innerHTML = `<div style="font-size: 0.75rem; color: var(--text-sub); text-align: center;">No trip logs recorded for this shift yet.</div>`;
+                listContainer.innerHTML = '<div style="font-size: 0.78rem; color: var(--text-sub); text-align: center;">No trip logs recorded yet.</div>';
                 return;
             }
-            let html = '';
-            trips.slice(0, 5).forEach(t => {
-                html += `
-                    <div class="trip-item">
-                        <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--accent-amber);">
-                            <span>📍 ${t.pickup} ➔ ${t.dropoff}</span>
-                            <span>R${t.fare}</span>
-                        </div>
-                        <div style="color:var(--text-sub); font-size:0.72rem;">
-                            Pax: ${t.paxName} | Time: ${t.timestamp}
-                        </div>
+            listContainer.innerHTML = trips.slice(0, 5).map(t => `
+                <div class="trip-item">
+                    <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--accent-amber);">
+                        <span>📍 ${t.pickup} → ${t.dropoff}</span>
+                        <span>R${t.fare}</span>
                     </div>
-                `;
-            });
-            listContainer.innerHTML = html;
+                    <div style="color:var(--text-sub); font-size:0.74rem;">
+                        Passenger: ${t.paxName} · ${t.timestamp}
+                    </div>
+                </div>
+            `).join('');
         }
 
         function triggerOfflineSMSFallback() {
             checkDriverSubscription(() => {
                 const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
-                const entityId = profile.driverId || "SR-MBE-USER";
-                const plate = profile.plate || "N/A";
+                const entityId = profile.driverId || 'SR-MBE-USER';
+                const plate = profile.plate || 'N/A';
                 const mapsUrl = `https://maps.google.com/?q=${currentLat},${currentLng}`;
                 window.location.href = `sms:+27821234567?body=${encodeURIComponent(`SOS URGENT! Entity ${entityId} (Plate: ${plate}) under threat. GPS: ${mapsUrl}`)}`;
             });
@@ -983,20 +1490,20 @@
             checkDriverSubscription(() => {
                 const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
                 const trips = JSON.parse(localStorage.getItem('saferide_trip_logs') || '[]');
-                const reportText = `📊 *SafeRide Security Shift Report Card*\n\n` +
-                                   `🚖 *Driver:* ${profile.name || 'Sipho'} (${profile.driverId || 'SR-MBE'})\n` +
-                                   `🚗 *Vehicle Plate:* ${profile.plate || 'N/A'}\n` +
-                                   `📈 *Completed Trips Today:* ${trips.length}\n` +
-                                   `📍 *Last Location:* Mbombela, Mpumalanga`;
+                const reportText = `📊 *SafeRide Shift Report*\n\n` +
+                    `Driver: ${profile.name || 'Driver'} (${profile.driverId || 'SR-MBE'})\n` +
+                    `Plate: ${profile.plate || 'N/A'}\n` +
+                    `Logged Trips: ${trips.length}\n` +
+                    `GPS: ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)}`;
                 window.open(`https://wa.me/?text=${encodeURIComponent(reportText)}`, '_blank');
             });
         }
 
         function shareLiveTripWhatsApp() {
             const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
-            const shareText = `🛡️ SafeRide Mobility Live Trip Tracking:\n\n` +
-                              `🚖 Entity: ${profile.name || 'User'} (${profile.driverId || 'Verified'})\n` +
-                              `📍 Live GPS: https://maps.google.com/?q=${currentLat},${currentLng}`;
+            const shareText = `🛡️ SafeRide Mobility Live Trip Location:\n\n` +
+                `Driver/User: ${profile.name || 'SafeRide User'} (${profile.driverId || 'Active'})\n` +
+                `Location: https://maps.google.com/?q=${currentLat},${currentLng}`;
             window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
         }
 
@@ -1004,7 +1511,7 @@
             if (!map && document.getElementById('live-satellite-map')) {
                 map = L.map('live-satellite-map', { zoomControl: true, attributionControl: false }).setView([currentLat, currentLng], 15);
                 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(map);
-                driverMarker = L.marker([currentLat, currentLng]).addTo(map).bindPopup("<b>Your Position</b>");
+                driverMarker = L.marker([currentLat, currentLng]).addTo(map).bindPopup('<b>Current Location</b>');
             }
         }
 
@@ -1015,20 +1522,16 @@
                 }
                 return;
             }
-
             if (gpsWatchId !== null) {
                 navigator.geolocation.clearWatch(gpsWatchId);
             }
-
             gpsWatchId = navigator.geolocation.watchPosition(
                 (position) => {
                     const lat = Number(position.coords.latitude);
                     const lng = Number(position.coords.longitude);
                     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-
                     currentLat = lat;
                     currentLng = lng;
-
                     if (document.getElementById('location-text')) {
                         document.getElementById('location-text').innerText = `📍 Live GPS: ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)}`;
                     }
@@ -1038,6 +1541,7 @@
                     if (map && driverMarker) {
                         driverMarker.setLatLng([currentLat, currentLng]);
                     }
+                    refreshPassengerSosSummary();
                     syncDriverToFirebase();
                 },
                 (error) => {
@@ -1065,7 +1569,7 @@
 
         function executeCountdown(type) {
             if (isSosLocked) {
-                alert('🚨 SOS alert already active! Please wait for control room response.');
+                alert('🚨 SOS alert already active.');
                 return;
             }
             activeSosType = type;
@@ -1073,7 +1577,6 @@
             document.getElementById('countdown-num').innerText = countdownVal;
             document.getElementById('countdown-title').innerText = type === 'PASSENGER' ? 'DISPATCHING PASSENGER SOS IN' : 'DISPATCHING DRIVER SOS IN';
             document.getElementById('countdown-box').style.display = 'flex';
-            
             countdownTimer = setInterval(() => {
                 countdownVal--;
                 document.getElementById('countdown-num').innerText = countdownVal;
@@ -1096,24 +1599,16 @@
             const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
             const entityId = profile.driverId || 'SR-MBE-USER';
             const alertKey = type === 'PASSENGER' ? 'PASSENGER-' + entityId : entityId;
-            const dispatchInfo = buildPassengerDispatchSummary();
-            
             db.ref('sos_alerts/' + alertKey).set({
                 sosType: type,
                 entityId: entityId,
-                name: type === 'PASSENGER' ? `Passenger in ride with ${dispatchInfo.driverName}` : (profile.name || 'Driver'),
-                driverName: dispatchInfo.driverName,
-                driverPhone: dispatchInfo.driverPhone,
-                vehicle: dispatchInfo.vehicle,
-                plate: dispatchInfo.plate,
+                name: profile.name || 'SafeRide User',
                 lat: currentLat,
                 lng: currentLng,
-                mapsUrl: dispatchInfo.mapsUrl,
-                callScript: dispatchInfo.callScript,
                 timestamp: Date.now(),
-                status: "ACTIVE"
+                status: 'ACTIVE'
             });
-            alert(type === 'PASSENGER' ? '🚨 PASSENGER EMERGENCY SOS DISPATCHED TO CONTROL ROOM!' : '🚨 DRIVER EMERGENCY SOS DISPATCHED!');
+            alert(type === 'PASSENGER' ? '🚨 PASSENGER SOS DISPATCHED!' : '🚨 DRIVER SOS DISPATCHED!');
             let secondsLeft = 15;
             const subLabel = document.getElementById('panic-btn-sub-label');
             const lockTimer = setInterval(() => {
@@ -1122,7 +1617,7 @@
                 if (secondsLeft <= 0) {
                     clearInterval(lockTimer);
                     isSosLocked = false;
-                    if (subLabel) subLabel.innerText = "ARMED DISPATCH";
+                    if (subLabel) subLabel.innerText = 'ARMED DISPATCH';
                 }
             }, 1000);
         }
@@ -1130,50 +1625,43 @@
         async function connectBLEHardwareButton() {
             checkDriverSubscription(async () => {
                 try {
-                    if (!navigator.bluetooth) { alert('Web Bluetooth not supported on this browser.'); return; }
+                    if (!navigator.bluetooth) { alert('Web Bluetooth is not supported on this browser.'); return; }
                     bleDevice = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [0xFFE0] });
                     await bleDevice.gatt.connect();
-                    document.getElementById('ble-device-name').innerText = `🟢 BLE Connected`;
-                    alert('BLE Panic Button paired successfully!');
-                } catch (e) { alert('BLE Pairing cancelled or unavailable.'); }
+                    document.getElementById('ble-device-name').innerText = '🟢 BLE Button Connected';
+                    alert('BLE Panic Button paired.');
+                } catch (e) {
+                    alert('BLE pairing cancelled or unavailable.');
+                }
             });
         }
 
-        // Official Paystack V2 Inline SDK Subscription Checkout (Using exact dashboard plan codes)
         function initiatePaystackSubscription() {
             if (typeof PaystackPop === 'undefined') {
                 alert('Paystack SDK is still loading. Please check your connection.');
                 return;
             }
-
             const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
             const phoneInput = document.getElementById('reg-phone') ? document.getElementById('reg-phone').value.trim() : '';
             const driverPhone = phoneInput || profile.phone;
-            
             if (!driverPhone) {
-                alert("Please enter your Driver Phone Number in the Profile section before proceeding.");
+                alert('Please enter your Phone Number in the Driver Profile section first.');
                 document.getElementById('reg-phone').focus();
                 return;
             }
-            
             const cleanPhone = driverPhone.replace(/\s+/g, '').replace('+', '');
             const paystackEmail = `driver_${cleanPhone}@saferidemobility.co.za`;
-            
-            // Updated with exact live dashboard plan codes from Paystack screenshot
             const subscriptionPlans = {
-                "STANDARD": "PLN_uhz7mwpm753yl6a",
-                "PRO": "PLN_qimhvjmpp7xf6lf",
-                "PRO_MAX": "PLN_h7nwvrr7n5p54lt"
+                'STANDARD': 'PLN_uhz7mwpm753yl6a',
+                'PRO': 'PLN_qimhvjmpp7xf6lf',
+                'PRO_MAX': 'PLN_h7nwvrr7n5p54lt'
             };
-            
             const selectedTierKey = document.getElementById('paystack-plan-select').value;
             const selectedPlanCode = subscriptionPlans[selectedTierKey];
-            
             if (!selectedPlanCode) {
-                alert("Please select a valid subscription tier.");
+                alert('Please select a valid subscription tier.');
                 return;
             }
-
             const paystack = new PaystackPop();
             paystack.newTransaction({
                 key: 'pk_live_35eb8df1408cd962d16a310f13307c1c79174cd0',
@@ -1186,8 +1674,7 @@
                     driver_name: profile.name || 'SafeRide Driver',
                     tier: selectedTierKey
                 },
-                onSuccess: (transaction) => {
-                    console.log('Payment successful, ref:', transaction.reference);
+                onSuccess: () => {
                     if (profile.driverId) {
                         db.ref('drivers/' + profile.driverId).update({
                             subscriptionStatus: 'ACTIVE',
@@ -1228,21 +1715,21 @@
             container.innerHTML = '';
             const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
             const driverId = profile.driverId || 'SR-MBE-DRIVER';
-            document.getElementById('qr-driver-info').innerText = `${profile.name || 'Driver'} | ID: ${driverId}`;
+            document.getElementById('qr-driver-info').innerText = `${profile.name || 'Driver'} · ID: ${driverId}`;
             new QRCode(container, { text: `https://saferidemobility.co.za/verify?driverId=${driverId}`, width: 180, height: 180 });
             document.getElementById('qr-modal').style.display = 'flex';
         }
 
         async function writeToNFCTag() {
             const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
-            if (!profile.driverId) { alert('Complete profile registration first.'); return; }
+            if (!profile.driverId) { alert('Save your profile first.'); return; }
             if ('NDEFReader' in window) {
                 try {
                     const ndef = new NDEFReader();
-                    await ndef.write({ records: [{ recordType: "url", data: `https://saferidemobility.co.za/verify?driverId=${profile.driverId}` }] });
-                    alert('✅ NFC Tag written successfully!');
+                    await ndef.write({ records: [{ recordType: 'url', data: `https://saferidemobility.co.za/verify?driverId=${profile.driverId}` }] });
+                    alert('✅ NFC Tag written.');
                 } catch (err) { alert('NFC write error: ' + err); }
-            } else { alert('Web NFC is not supported on this device/browser.'); }
+            } else { alert('Web NFC is not supported on this browser.'); }
         }
 
         function closeQRCode() { document.getElementById('qr-modal').style.display = 'none'; }
@@ -1252,10 +1739,10 @@
             if (!profile.driverId) return;
             db.ref('drivers/' + profile.driverId).update({
                 driverId: profile.driverId,
-                name: profile.name || "Sipho Dlamini",
-                phone: profile.phone || "+27821234567",
-                plate: profile.plate || "MP 123-456",
-                selfie: profile.selfie || "",
+                name: profile.name || 'Driver',
+                phone: profile.phone || '',
+                plate: profile.plate || '',
+                selfie: profile.selfie || '',
                 shiftStatus: localStorage.getItem('saferide_shift_status') || 'ONLINE',
                 lat: Number(currentLat),
                 lng: Number(currentLng),
@@ -1264,35 +1751,31 @@
                 if (document.getElementById('header-gps-status')) {
                     document.getElementById('header-gps-status').innerText = 'Live GPS';
                 }
-            }).catch((err) => {
-                console.error('Firebase sync error:', err.message);
-            });
+            }).catch((err) => console.error('Firebase sync error:', err.message));
         }
 
         function saveDriverRegistration() {
             const consentCheckbox = document.getElementById('popia-consent');
             if (consentCheckbox && !consentCheckbox.checked) {
-                alert('Please accept the POPIA consent checkbox to proceed with profile registration.');
+                alert('Please tick the POPIA consent box before saving your profile.');
                 return;
             }
             const existing = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
-            const driverId = existing.driverId || 'SR-MBE-' + Math.random().toString(36).substring(2,6).toUpperCase();
-            
+            const driverId = existing.driverId || 'SR-MBE-' + Math.random().toString(36).substring(2, 6).toUpperCase();
             const finalSelfie = capturedSelfieBase64 || existing.selfie || '';
             if (!finalSelfie) {
-                alert('A live camera selfie is required to complete registration.');
+                alert('Please capture a live camera selfie before saving your profile.');
                 return;
             }
             const profile = {
-                driverId: driverId,
-                name: document.getElementById('reg-name').value,
-                phone: document.getElementById('reg-phone').value,
-                plate: document.getElementById('reg-plate').value,
+                driverId,
+                name: document.getElementById('reg-name').value.trim(),
+                phone: document.getElementById('reg-phone').value.trim(),
+                plate: document.getElementById('reg-plate').value.trim(),
                 tier: document.getElementById('reg-tier').value,
                 selfie: finalSelfie
             };
             localStorage.setItem('saferide_profile', JSON.stringify(profile));
-            
             db.ref('drivers/' + driverId).update({
                 ...profile,
                 subscriptionStatus: existing.subscriptionStatus || 'INACTIVE',
@@ -1301,8 +1784,9 @@
                 lng: Number(currentLng),
                 lastUpdated: Date.now()
             });
+            refreshPassengerSosSummary();
             startLiveGPSWatch();
-            alert(`Profile & Live Selfie saved successfully! ID: ${driverId}.`);
+            alert(`Profile saved. Driver ID: ${driverId}`);
         }
 
         function loadDriverRegistration() {
@@ -1321,24 +1805,37 @@
             }
         }
 
-        function toggleDrawer() { document.getElementById('drawer-overlay').classList.toggle('active'); document.getElementById('drawer-menu').classList.toggle('active'); }
-        function openDrawerTab(tabId) { toggleDrawer(); switchTab(tabId, null); }
+        function toggleDrawer() {
+            document.getElementById('drawer-overlay').classList.toggle('active');
+            document.getElementById('drawer-menu').classList.toggle('active');
+        }
+
+        function openDrawerTab(tabId) {
+            toggleDrawer();
+            switchTab(tabId, null);
+        }
 
         function switchTab(tabId, el) {
             document.querySelectorAll('.tab-section').forEach(t => t.classList.remove('active'));
             const targetTab = document.getElementById(tabId);
             if (targetTab) targetTab.classList.add('active');
 
+            const navItems = Array.from(document.querySelectorAll('nav .nav-item'));
+            navItems.forEach(item => item.classList.remove('active'));
             if (el) {
-                document.querySelectorAll('nav .nav-item').forEach(item => item.classList.remove('active'));
                 el.classList.add('active');
+            } else {
+                const matched = navItems.find(item => (item.getAttribute('onclick') || '').includes(tabId));
+                if (matched) matched.classList.add('active');
             }
-   if (tabId === 'tab-passengers') {
+
+            if (tabId === 'tab-passengers') {
                 initScanner();
                 refreshPassengerSosSummary();
             } else {
                 stopScanner();
             }
+
             if (tabId === 'tab-profile') {
                 startLiveGPSWatch();
                 setTimeout(() => {
@@ -1346,11 +1843,13 @@
                     else { initSatelliteMap(); }
                 }, 150);
             }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function initScanner() {
             if (!html5QrCode) html5QrCode = new Html5Qrcode("qr-reader");
-            html5QrCode.start({ facingMode: "environment" }, { fps: 15, qrbox: 200 }, (text) => {
+            if (html5QrCode.isScanning) return;
+            const onScanSuccess = (text) => {
                 document.getElementById('scanner-result').innerText = `✅ Verified: ${text}`;
                 try {
                     const parsed = new URL(text);
@@ -1360,23 +1859,35 @@
                     const vehicle = parsed.searchParams.get('vehicle');
                     const phone = parsed.searchParams.get('phone');
                     if (driverName || driverId || plate || vehicle || phone) {
-                        setScannedRideContext({
-                            name: driverName,
-                            driverId: driverId,
-                            plate: plate,
-                            vehicle: vehicle,
-                            phone: phone
-                        });
+                        setScannedRideContext({ name: driverName, driverId, plate, vehicle, phone });
                     }
                 } catch (_) {}
                 if (text.includes('saferidemobility.co.za')) {
                     window.location.href = text;
                 }
-            }, () => {});
+            };
+            const qrConfig = { fps: 15, qrbox: 200 };
+            html5QrCode.start({ facingMode: "environment" }, qrConfig, onScanSuccess, () => {}).catch((err) => {
+                if (typeof Html5Qrcode.getCameras === "function") {
+                    Html5Qrcode.getCameras().then((cameras) => {
+                        if (cameras && cameras.length > 0) {
+                            html5QrCode.start(cameras[0].id, qrConfig, onScanSuccess, () => {}).catch((fallbackErr) => {
+                                document.getElementById('scanner-result').innerText = `⚠️ Camera error: ${fallbackErr && fallbackErr.message ? fallbackErr.message : fallbackErr}`;
+                            });
+                        } else {
+                            document.getElementById('scanner-result').innerText = `⚠️ Camera error: ${err && err.message ? err.message : 'No camera detected'}`;
+                        }
+                    }).catch(() => {
+                        document.getElementById('scanner-result').innerText = `⚠️ Camera error: ${err && err.message ? err.message : 'Camera blocked'}`;
+                    });
+                } else {
+                    document.getElementById('scanner-result').innerText = `⚠️ Camera error: ${err && err.message ? err.message : 'Camera unavailable'}`;
+                }
+            });
         }
 
         function stopScanner() {
-            if (html5QrCode && html5QrCode.isScanning) html5QrCode.stop().catch(e => {});
+            if (html5QrCode && html5QrCode.isScanning) html5QrCode.stop().catch(() => {});
         }
 
         function updateShiftStatus() {
@@ -1390,12 +1901,9 @@
                         lastUpdated: Date.now()
                     });
                 }
-                alert('Shift status updated successfully.');
+                alert('Shift status updated.');
             });
         }
-
-        let scannedRideInfo = null;
-        let passengerSosLocked = false;
 
         function setScannedRideContext(rideData) {
             scannedRideInfo = rideData || null;
@@ -1411,7 +1919,7 @@
         function refreshPassengerSosSummary() {
             const profile = JSON.parse(localStorage.getItem('saferide_profile') || '{}');
             const driverName = (scannedRideInfo && scannedRideInfo.name) || profile.name || 'Unverified Ride';
-            const driverId = (scannedRideInfo && (scannedRideInfo.driverId || scannedRideInfo.id)) || profile.driverId || 'UNVERIFIED';
+            const driverId = (scannedRideInfo && (scannedRideInfo.driverId || scannedRideInfo.id)) || profile.driverId || '';
             const vehicleText = (scannedRideInfo && (scannedRideInfo.vehicle || scannedRideInfo.plate))
                 ? `${scannedRideInfo.vehicle || 'Vehicle'} (${scannedRideInfo.plate || 'Plate N/A'})`
                 : (profile.plate ? `Plate: ${profile.plate}` : 'Plate N/A');
@@ -1421,7 +1929,7 @@
             const gpsEl = document.getElementById('pax-sos-gps');
             const contactInput = document.getElementById('pax-trusted-contact');
 
-            if (driverEl) driverEl.innerText = `${driverName} (${driverId})`;
+            if (driverEl) driverEl.innerText = driverId ? `${driverName} (${driverId})` : driverName;
             if (vehicleEl) vehicleEl.innerText = vehicleText;
             if (gpsEl) gpsEl.innerText = `${currentLat.toFixed(5)}, ${currentLng.toFixed(5)}`;
 
@@ -1453,7 +1961,7 @@
 
         function triggerPassengerSilentSOS() {
             if (passengerSosLocked) {
-                alert('🚨 Passenger Silent SOS already sent! SafeRide Control Room has your alert.');
+                alert('🚨 Silent SOS already sent. SafeRide control room has received your alert.');
                 return;
             }
 
@@ -1483,7 +1991,7 @@
             const statusBox = document.getElementById('passenger-sos-status');
             if (statusBox) {
                 statusBox.style.display = 'block';
-                statusBox.innerHTML = `✅ <strong>Silent SOS Logged</strong> for Control Room escalation.<br>Driver: <strong>${info.driverName}</strong> | Reg: <strong>${info.plate}</strong><br>GPS: ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)}`;
+                statusBox.innerHTML = `✅ <strong>Silent SOS Sent</strong> · Driver: <strong>${info.driverName}</strong> · Plate: <strong>${info.plate}</strong><br>GPS: ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)}`;
             }
 
             if (trustedContact) {
