@@ -904,6 +904,7 @@
             </div>
         </div>
     </main>
+
     <div class="popia-footer">
         <p>© 2026 SafeRide Mobility (Pty) Ltd • saferidemobility.co.za • Mbombela</p>
         <p style="margin-top: 4px;">
@@ -985,7 +986,9 @@
             appId: "1:466500105377:web:22ffc29489ef63284d6ce0",
             measurementId: "G-P5Y565XLTS"
         };
-        firebase.initializeApp(firebaseConfig);
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
         const db = firebase.database();
 
         let currentLat = -25.4753;
