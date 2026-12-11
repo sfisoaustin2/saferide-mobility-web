@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https:; connect-src 'self' https://*.paystack.co https://*.paystack.com https://api.paystack.co https://checkout.paystack.com https://standard.paystack.co https://standard.paystack.com https://*.firebasedatabase.app wss://*.firebasedatabase.app wss://*.firebaseio.com; img-src 'self' data: https:; frame-src https://*.paystack.co https://*.paystack.com https://checkout.paystack.com https://standard.paystack.co https://standard.paystack.com;" />
     <title>SafeRide Mobility | Mbombela E-Hailing Safety</title>
-    <link rel="icon" type="image/png" href="src/logo.png" />
-    <link rel="apple-touch-icon" href="src/logo.png" />
+    <link rel="icon" type="image/jpeg" href="1000860552.jpg" />
+    <link rel="apple-touch-icon" href="1000860552.jpg" />
     <link rel="manifest" href="/manifest.json" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -56,7 +56,6 @@
             position: relative;
         }
 
-        /* Header */
         header {
             background-color: rgba(17, 25, 44, 0.96);
             backdrop-filter: blur(8px);
@@ -93,16 +92,6 @@
         }
 
         .menu-toggle-btn svg { width: 20px; height: 20px; fill: currentColor; }
-
-        .brand-logo {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
-            object-fit: cover;
-            background: #ffffff;
-            padding: 2px;
-            flex-shrink: 0;
-        }
 
         .brand-title {
             font-size: 1.02rem;
@@ -154,7 +143,6 @@
             border-radius: 50%;
         }
 
-        /* Drawer */
         .drawer-overlay {
             display: none;
             position: fixed;
@@ -223,7 +211,6 @@
         }
         .drawer-link:hover { background: var(--bg-card-alt); color: var(--accent-amber); }
 
-        /* Main & Sections */
         main {
             flex: 1;
             padding: 16px;
@@ -236,75 +223,29 @@
         .tab-section { display: none; flex-direction: column; gap: 16px; }
         .tab-section.active { display: flex; }
 
-        /* Hero & Cards */
-        .home-hero {
-            background: linear-gradient(150deg, #16233d 0%, #0e1627 100%);
+        /* Panic Button Guide Home Picture Card */
+        .home-guide-card {
+            background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 18px;
-            padding: 24px 18px;
-        }
-
-        .hero-pill {
-            display: inline-block;
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--accent-amber);
-            background: rgba(245, 158, 11, 0.12);
-            border: 1px solid rgba(245, 158, 11, 0.32);
-            padding: 4px 10px;
-            border-radius: 999px;
-            margin-bottom: 10px;
-        }
-
-        .home-title {
-            font-size: 1.65rem;
-            font-weight: 900;
-            line-height: 1.2;
-            color: #ffffff;
-            margin-bottom: 8px;
-        }
-        .home-title span { color: var(--accent-amber); }
-
-        .home-mission {
-            font-size: 0.88rem;
-            color: var(--text-sub);
-            line-height: 1.55;
-        }
-
-        .hero-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 18px;
-        }
-
-        .highlights-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .highlight-tile {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
             padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
-        .highlight-tile strong {
+        .panic-guide-img {
+            width: 100%;
+            height: auto;
             display: block;
-            font-size: 0.88rem;
-            color: #ffffff;
-            margin-bottom: 4px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
         }
 
-        .highlight-tile span {
-            display: block;
-            font-size: 0.75rem;
-            color: var(--text-sub);
-            line-height: 1.4;
+        .home-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
         }
 
         .content-card {
@@ -545,7 +486,6 @@
         }
         .contact-item i { font-size: 1.2rem; color: var(--accent-amber); }
 
-        /* Bottom Nav */
         nav {
             background-color: var(--bg-card);
             border-top: 1px solid var(--border-color);
@@ -604,7 +544,6 @@
             <button type="button" class="menu-toggle-btn" onclick="toggleDrawer()" aria-label="Open Menu">
                 <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" /></svg>
             </button>
-            <img src="src/logo.png" alt="SafeRide Mobility QR Verification Logo" class="brand-logo" />
             <div>
                 <a href="https://saferidemobility.co.za" class="brand-title">Safe<span>Ride</span> Mobility</a>
                 <div class="brand-tag">Mbombela E-Hailing Safety</div>
@@ -646,42 +585,14 @@
     </div>
 
     <main>
-        <!-- 1. HOME TAB -->
+        <!-- 1. HOME TAB: HOW THE PANIC BUTTON WORKS PICTURE -->
         <div id="tab-home" class="tab-section active">
-            <div class="home-hero">
-                <span class="hero-pill">Mbombela • Bolt, Uber &amp; Maxim</span>
-                <div class="home-title">Discreet protection for <span>SafeRide</span> drivers &amp; riders</div>
-                <div class="home-mission">
-                    Built for independent Bolt, Uber, and Maxim drivers and passengers in Mbombela—combining QR ride verification, live location sharing, and silent emergency dispatch to the SafeRide control room, Fidelity response, and national emergency numbers (10111 / 112).
-                </div>
-                <div class="hero-actions">
+            <div class="home-guide-card">
+                <img src="1000860552.jpg" alt="SafeRide Mobility How the Panic Button Works" class="panic-guide-img" />
+                <div class="home-actions">
                     <button type="button" class="action-btn" style="background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark)); color: #ffffff;" onclick="switchTab('tab-passengers', document.querySelectorAll('nav .nav-item')[4])">🚨 Passenger Silent SOS</button>
-                    <button type="button" class="action-btn" style="background: var(--bg-card-alt); color: var(--text-main); border: 1px solid var(--border-color);" onclick="openProfileTab()">🛡️ Driver Console</button>
+                    <button type="button" class="action-btn" style="background: var(--bg-card-alt); color: var(--text-main); border: 1px solid var(--border-color);" onclick="openProfileTab()">🛡️ Driver SOS &amp; Profile</button>
                 </div>
-            </div>
-
-            <div class="highlights-row">
-                <div class="highlight-tile">
-                    <strong>Silent SMS &amp; Voice</strong>
-                    <span>Discreet alerts for 10111, 112, SafeRide control room &amp; Fidelity.</span>
-                </div>
-                <div class="highlight-tile">
-                    <strong>QR Ride Check</strong>
-                    <span>Verify driver badge details before or during e-hailing trips.</span>
-                </div>
-            </div>
-
-            <div class="content-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-                    <div>
-                        <div style="font-weight: 800; font-size: 0.92rem; color: #ffffff;">Share Live Trip</div>
-                        <div style="font-size: 0.76rem; color: var(--text-sub);">Send live GPS coordinates via WhatsApp</div>
-                    </div>
-                    <button type="button" class="action-btn" style="width: auto; padding: 8px 14px; background: #25D366; color: #090e1a;" onclick="shareLiveTripWhatsApp()">📲 Share</button>
-                </div>
-                <button type="button" class="action-btn" style="background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35);" onclick="triggerOfflineSMSFallback()">
-                    📩 Offline Emergency SMS Fallback
-                </button>
             </div>
         </div>
 
@@ -876,8 +787,8 @@
                     <li><strong>Vehicle:</strong> <span id="pax-sos-vehicle">Plate N/A</span></li>
                     <li><strong>Live GPS:</strong> <span id="pax-sos-gps" class="badge-live">-25.47530, 30.96940</span></li>
                 </ul>
-                <div class="field" style="margin-bottom: 10px;">
-                    <label for="pax-trusted-contact" style="display: block; font-size: 0.78rem; color: var(--text-sub); margin-bottom: 4px;">Silent SMS Fallback Number (Optional)</label>
+                <div class="form-group" style="margin-bottom: 10px;">
+                    <label for="pax-trusted-contact">Silent SMS Fallback Number (Optional)</label>
                     <input type="tel" id="pax-trusted-contact" class="form-control" placeholder="+27821234567" onchange="savePassengerTrustedContact()" />
                 </div>
                 <button type="button" class="action-btn" style="background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark)); color: #ffffff; padding: 13px;" onclick="triggerPassengerSilentSOS()">
@@ -1673,4 +1584,4 @@
         }
     </script>
 </body>
-</html>
+</html>s
