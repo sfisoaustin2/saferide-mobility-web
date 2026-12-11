@@ -246,12 +246,15 @@
         .home-trust-line i { color: var(--accent-green); }
         .panic-guide-img {
             width: 100%;
-            max-height: 610px;
+            max-width: 340px;
+            max-height: 240px;
+            height: auto;
             object-fit: contain;
             display: block;
-            border-radius: 16px;
+            margin: 0 auto;
+            border-radius: 14px;
             border: 1px solid rgba(255,255,255,.12);
-            box-shadow: 0 16px 38px rgba(0,0,0,.32);
+            box-shadow: 0 12px 28px rgba(0,0,0,.28);
             background: #090e1a;
         }
 
@@ -281,7 +284,7 @@
         @media (max-width: 760px) {
             .home-guide-card { grid-template-columns:1fr; }
             .home-hero-copy { align-items:stretch; }
-            .panic-guide-img { max-height:none; width:min(100%,560px); margin:0 auto; }
+            .panic-guide-img { max-width:300px; max-height:210px; width:100%; margin:0 auto; }
             .subscribe-steps { grid-template-columns:repeat(2,minmax(0,1fr)); }
             .subscribe-plans { grid-template-columns:1fr; }
             .subscribe-plan { display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -640,19 +643,12 @@
                     </div>
                     <button type="button" class="action-btn" style="width:auto;background:transparent;border:1px solid #435674;color:#e8eef8;" onclick="openProfileTab()"><i class="fas fa-user-shield"></i> Driver SOS &amp; Profile</button>
                 </div>
-   <img
-    src="/src/public/1000860552.jpg"
-    alt="SafeRide promotional image"
-    style="
-        display: block;
-        width: 100%;
-        max-width: 550px;
-        height: auto;
-        max-height: 350px;
-        object-fit: contain;
-        margin: 20px auto;
-    "
-/>
+                <img
+                    src="/src/public/1000860552.jpg"
+                    alt="SafeRide promotional image"
+                    class="panic-guide-img"
+                    loading="eager"
+                />
             </section>
             <div class="home-section-heading">
                 <div class="home-eyebrow">Get protected in a few steps</div>
