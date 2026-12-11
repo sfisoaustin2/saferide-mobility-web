@@ -870,7 +870,7 @@
                     <label for="pax-trusted-contact">Silent SMS Fallback Number (Optional)</label>
                     <input type="tel" id="pax-trusted-contact" class="form-control" placeholder="+27821234567" onchange="savePassengerTrustedContact()" />
                 </div>
-                <button type="button" class="action-btn" style="background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark)); color: #ffffff; padding: 13px;" onclick="triggerPassengerSilentSOS()">
+               <button type="button" class="action-btn" style="background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark)); color: #ffffff; padding: 13px;" onclick="triggerPassengerSilentSOS()">
                     🚨 Trigger Silent SOS
                 </button>
                 <div id="passenger-sos-status" class="alert-box" role="status"></div>
@@ -1007,6 +1007,7 @@
         let capturedSelfieBase64 = '';
         let scannedRideInfo = null;
         let passengerSosLocked = false;
+        let isCameraBusy = false;
 
         document.addEventListener('DOMContentLoaded', () => {
             loadDriverRegistration();
@@ -1024,28 +1025,57 @@
             }
         });
 
+        function releaseLiveCameraStream() {
+            if (liveCameraStream) {
+                liveCameraStream.getTracks().forEach(track => track.stop());
+                liveCameraStream = null;
+            }
+            const videoElement = document.getElementById('camera-stream');
+            if (videoElement) {
+                videoElement.srcObject = null;
+                videoElement.style.display = 'none';
+            }
+        }
+
         async function startLiveCamera() {
+            if (isCameraBusy) return;
+            isCameraBusy = true;
             try {
-                if (liveCameraStream) {
-                    liveCameraStream.getTracks().forEach(track => track.stop());
-                }
+                await stopScanner();
+                releaseLiveCameraStream();
+
                 const videoElement = document.getElementById('camera-stream');
+                if (!videoElement || !navigator.mediaDevices?.getUserMedia) {
+                    alert('Camera is not supported on this browser.');
+                    return;
+                }
                 videoElement.style.display = 'block';
-                liveCameraStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } },
-                    audio: false
-                });
+                try {
+                    liveCameraStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: { exact: 'user' }, width: { ideal: 640 }, height: { ideal: 640 } },
+                        audio: false
+                    });
+                } catch (_) {
+                    liveCameraStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } },
+                        audio: false
+                    });
+                }
                 videoElement.srcObject = liveCameraStream;
+                await videoElement.play().catch(() => {});
             } catch (err) {
+                releaseLiveCameraStream();
                 alert('Camera access denied or unavailable. Please allow camera permissions.');
-                console.error(err);
+                console.error('Selfie camera error:', err);
+            } finally {
+                isCameraBusy = false;
             }
         }
 
         function captureLiveSelfie() {
             const videoElement = document.getElementById('camera-stream');
             const canvas = document.getElementById('camera-canvas');
-            if (!liveCameraStream) {
+            if (!liveCameraStream || !videoElement || !canvas) {
                 alert('Please tap "Start Camera" first.');
                 return;
             }
@@ -1054,11 +1084,11 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
             capturedSelfieBase64 = canvas.toDataURL('image/jpeg', 0.8);
-            document.getElementById('selfie-preview-img').src = capturedSelfieBase64;
-            document.getElementById('selfie-preview-container').style.display = 'block';
-            liveCameraStream.getTracks().forEach(track => track.stop());
-            liveCameraStream = null;
-            videoElement.style.display = 'none';
+            const previewImg = document.getElementById('selfie-preview-img');
+            const previewContainer = document.getElementById('selfie-preview-container');
+            if (previewImg) previewImg.src = capturedSelfieBase64;
+            if (previewContainer) previewContainer.style.display = 'block';
+            releaseLiveCameraStream();
             alert('✅ Live selfie captured successfully!');
         }
 
@@ -1529,58 +1559,79 @@
             }
         }
 
-        function initScanner() {
+        async function initScanner() {
             const resultEl = document.getElementById('scanner-result');
             if (typeof Html5Qrcode === 'undefined') {
                 if (resultEl) resultEl.innerText = '⚠️ QR scanner library failed to load. Check internet connection.';
                 return;
             }
-            if (!html5QrCode) html5QrCode = new Html5Qrcode("qr-reader");
-            if (html5QrCode.isScanning) return;
-            if (resultEl) resultEl.innerText = 'Starting camera...';
+            if (isCameraBusy) return;
+            isCameraBusy = true;
 
-            const onScanSuccess = (text) => {
-                if (resultEl) resultEl.innerText = `✅ Verified: ${text}`;
-                try {
-                    const parsed = new URL(text);
-                    const driverName = parsed.searchParams.get('driver') || parsed.searchParams.get('name');
-                    const driverId = parsed.searchParams.get('id') || parsed.searchParams.get('driverId');
-                    const plate = parsed.searchParams.get('plate');
-                    const vehicle = parsed.searchParams.get('vehicle');
-                    const phone = parsed.searchParams.get('phone');
-                    if (driverName || driverId || plate || vehicle || phone) {
-                        setScannedRideContext({ name: driverName, driverId, plate, vehicle, phone });
-                    }
-                } catch (_) {}
-                if (text.includes('saferidemobility.co.za')) {
-                    window.location.href = text;
-                }
-            };
+            try {
+                releaseLiveCameraStream();
+                await stopScanner();
 
-            const qrConfig = { fps: 15, qrbox: { width: 220, height: 220 } };
+                if (!html5QrCode) html5QrCode = new Html5Qrcode("qr-reader");
+                if (resultEl) resultEl.innerText = 'Starting camera...';
 
-            html5QrCode.start({ facingMode: "environment" }, qrConfig, onScanSuccess, () => {}).catch((err) => {
-                if (typeof Html5Qrcode.getCameras === "function") {
-                    Html5Qrcode.getCameras().then((cameras) => {
-                        if (cameras && cameras.length > 0) {
-                            const preferredCam = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[0];
-                            html5QrCode.start(preferredCam.id, qrConfig, onScanSuccess, () => {}).catch((fallbackErr) => {
-                                if (resultEl) resultEl.innerText = `⚠️ Camera error: ${fallbackErr && fallbackErr.message ? fallbackErr.message : fallbackErr}`;
-                            });
-                        } else {
-                            if (resultEl) resultEl.innerText = '⚠️ No camera found on this device.';
+                const onScanSuccess = (text) => {
+                    if (resultEl) resultEl.innerText = `✅ Verified: ${text}`;
+                    try {
+                        const parsed = new URL(text);
+                        const driverName = parsed.searchParams.get('driver') || parsed.searchParams.get('name');
+                        const driverId = parsed.searchParams.get('id') || parsed.searchParams.get('driverId');
+                        const plate = parsed.searchParams.get('plate');
+                        const vehicle = parsed.searchParams.get('vehicle');
+                        const phone = parsed.searchParams.get('phone');
+                        if (driverName || driverId || plate || vehicle || phone) {
+                            setScannedRideContext({ name: driverName, driverId, plate, vehicle, phone });
                         }
-                    }).catch((camErr) => {
-                        if (resultEl) resultEl.innerText = `⚠️ Camera blocked or unavailable: ${camErr && camErr.message ? camErr.message : err}`;
-                    });
-                } else {
-                    if (resultEl) resultEl.innerText = `⚠️ Camera error: ${err && err.message ? err.message : 'Camera blocked'}`;
+                    } catch (_) {}
+                    if (text.includes('saferidemobility.co.za')) {
+                        window.location.href = text;
+                    }
+                };
+
+                const qrConfig = { fps: 15, qrbox: { width: 220, height: 220 } };
+
+                try {
+                    await html5QrCode.start({ facingMode: { exact: "environment" } }, qrConfig, onScanSuccess, () => {});
+                } catch (_) {
+                    try {
+                        await html5QrCode.start({ facingMode: "environment" }, qrConfig, onScanSuccess, () => {});
+                    } catch (err) {
+                        if (typeof Html5Qrcode.getCameras === "function") {
+                            const cameras = await Html5Qrcode.getCameras();
+                            if (cameras && cameras.length > 0) {
+                                const preferredCam = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[0];
+                                await html5QrCode.start(preferredCam.id, qrConfig, onScanSuccess, () => {});
+                            } else {
+                                if (resultEl) resultEl.innerText = '⚠️ No camera found on this device.';
+                            }
+                        } else {
+                            throw err;
+                        }
+                    }
                 }
-            });
+            } catch (err) {
+                console.error('QR camera error:', err);
+                const errName = err && err.name ? `${err.name}: ` : '';
+                const errMsg = err && err.message ? err.message : (err || 'Camera blocked or unavailable');
+                if (resultEl) resultEl.innerText = `⚠️ ${errName}${errMsg}`;
+            } finally {
+                isCameraBusy = false;
+            }
         }
 
-        function stopScanner() {
-            if (html5QrCode && html5QrCode.isScanning) html5QrCode.stop().catch(() => {});
+        async function stopScanner() {
+            if (!html5QrCode) return;
+            try {
+                if (html5QrCode.isScanning) {
+                    await html5QrCode.stop();
+                }
+                await html5QrCode.clear();
+            } catch (_) {}
         }
 
         function updateShiftStatus() {
@@ -1707,4 +1758,4 @@
         }
     </script>
 </body>
-</html>
+</html>s
