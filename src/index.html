@@ -530,6 +530,24 @@
         }
         .contact-item i { font-size: 1.2rem; color: var(--accent-amber); }
 
+        .floating-whatsapp-btn {
+            position: fixed;
+            bottom: 74px;
+            right: 16px;
+            background-color: #25D366;
+            color: #06130d;
+            padding: 11px 16px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-decoration: none;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+            z-index: 45;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
         nav {
             background-color: var(--bg-card);
             border-top: 1px solid var(--border-color);
@@ -622,6 +640,8 @@
         <div class="drawer-section-title">Quick Actions &amp; Legal</div>
         <a class="drawer-link" onclick="showQRCode(); toggleDrawer();">💳 Driver QR Badge</a>
         <a class="drawer-link" onclick="shareLiveTripWhatsApp(); toggleDrawer();">📲 Share Trip via WhatsApp</a>
+        <a class="drawer-link" href="https://wa.me/27645368310?text=Hi%20SafeRide%20Mobility%2C%20I%20need%20assistance." target="_blank" rel="noopener noreferrer">💬 WhatsApp Desk (064 536 8310)</a>
+        <a class="drawer-link" href="tel:+27645368310">📞 Call Desk (064 536 8310)</a>
         <a class="drawer-link" onclick="generateShiftReportCard(); toggleDrawer();">📊 Export Shift Report</a>
         <a class="drawer-link" onclick="triggerPWAInstall()">📱 Install App</a>
         <a class="drawer-link" onclick="openPrivacyModal(); toggleDrawer();">🔒 POPIA Privacy Policy</a>
@@ -781,7 +801,7 @@
                 </div>
                 <div class="form-group">
                     <label>Driver Phone Number</label>
-                    <input type="text" id="reg-phone" class="form-control" placeholder="+27821234567" />
+                    <input type="text" id="reg-phone" class="form-control" placeholder="+27645368310" />
                 </div>
                 <div class="form-group">
                     <label>Vehicle Plate Number</label>
@@ -823,10 +843,10 @@
         <div id="tab-contact" class="tab-section">
             <div class="content-card">
                 <div class="card-heading">Control Room &amp; Official Contact</div>
-                <div class="card-text">Mbombela E-Hailing Dispatch • SafeRide Control Room &amp; Fidelity Coordination</div>
+                <div class="card-text">Mbombela E-Hailing Dispatch • SafeRide Control Room &amp; Fidelity Coordination • Tel/WhatsApp: <strong>064 536 8310</strong></div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px;">
-                    <a href="tel:+27821234567" class="action-btn" style="background: var(--accent-green); color: #090e1a;">📞 Call Desk</a>
-                    <a href="https://wa.me/27821234567" target="_blank" rel="noopener" class="action-btn" style="background: #25D366; color: #090e1a;">💬 WhatsApp</a>
+                    <a href="tel:+27645368310" class="action-btn" style="background: var(--accent-green); color: #090e1a;">📞 Call 064 536 8310</a>
+                    <a href="https://wa.me/27645368310?text=Hi%20SafeRide%20Mobility%2C%20I%27d%20like%20to%20connect%20with%20the%20team." target="_blank" rel="noopener noreferrer" class="action-btn" style="background: #25D366; color: #090e1a;">💬 WhatsApp</a>
                 </div>
                 <div class="contact-grid">
                     <a href="mailto:support@saferidemobility.co.za?subject=SafeRide%20Support%20Inquiry" class="contact-item">
@@ -868,7 +888,7 @@
                 </ul>
                 <div class="form-group" style="margin-bottom: 10px;">
                     <label for="pax-trusted-contact">Silent SMS Fallback Number (Optional)</label>
-                    <input type="tel" id="pax-trusted-contact" class="form-control" placeholder="+27821234567" onchange="savePassengerTrustedContact()" />
+                    <input type="tel" id="pax-trusted-contact" class="form-control" placeholder="+27645368310" onchange="savePassengerTrustedContact()" />
                 </div>
                <button type="button" class="action-btn" style="background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark)); color: #ffffff; padding: 13px;" onclick="triggerPassengerSilentSOS()">
                     🚨 Trigger Silent SOS
@@ -906,7 +926,7 @@
     </main>
 
     <div class="popia-footer">
-        <p>© 2026 SafeRide Mobility (Pty) Ltd • saferidemobility.co.za • Mbombela</p>
+        <p>© 2026 SafeRide Mobility (Pty) Ltd • saferidemobility.co.za • Mbombela • Tel/WhatsApp: 064 536 8310</p>
         <p style="margin-top: 4px;">
             <button type="button" onclick="openPrivacyModal()">POPIA Privacy Notice</button> |
             <button type="button" onclick="openTermsModal()">Terms of Service</button>
@@ -967,6 +987,17 @@
         </div>
     </div>
 
+    <a
+        href="https://wa.me/27645368310?text=Hi%20SafeRide%20Mobility%2C%20I%27d%20like%20to%20learn%20more%20about%20driver%20safety%20and%20verification."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with SafeRide Mobility on WhatsApp"
+        class="floating-whatsapp-btn"
+    >
+        <i class="fab fa-whatsapp"></i>
+        <span>WhatsApp</span>
+    </a>
+
     <nav>
         <button type="button" class="nav-item active" onclick="switchTab('tab-home', this)"><span>Home</span></button>
         <button type="button" class="nav-item" onclick="switchTab('tab-about', this)"><span>Values</span></button>
@@ -974,7 +1005,6 @@
         <button type="button" class="nav-item" onclick="switchTab('tab-contact', this)"><span>Contact</span></button>
         <button type="button" class="nav-item" onclick="switchTab('tab-passengers', this)"><span>Passengers</span></button>
     </nav>
-
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyBPzlK3G-EK7vUjFAK8Qq0GR-reoMFvLqs",
@@ -1205,7 +1235,7 @@
                 const entityId = profile.driverId || "SR-MBE-USER";
                 const plate = profile.plate || "N/A";
                 const mapsUrl = `https://maps.google.com/?q=${currentLat},${currentLng}`;
-                window.location.href = `sms:+27821234567?body=${encodeURIComponent(`SOS URGENT! SafeRide Control Room + Fidelity + 10111/112. Entity ${entityId} (Plate: ${plate}) in Mbombela. GPS: ${mapsUrl}`)}`;
+                window.location.href = `sms:+27645368310?body=${encodeURIComponent(`SOS URGENT! SafeRide Control Room + Fidelity + 10111/112. Entity ${entityId} (Plate: ${plate}) in Mbombela. GPS: ${mapsUrl}`)}`;
             });
         }
 
@@ -1218,7 +1248,7 @@
                     `🚗 *Plate:* ${profile.plate || 'N/A'}\n` +
                     `📈 *Trips Logged:* ${trips.length}\n` +
                     `📍 *Area:* Mbombela, Mpumalanga`;
-                window.open(`https://wa.me/?text=${encodeURIComponent(reportText)}`, '_blank');
+                window.open(`https://wa.me/27645368310?text=${encodeURIComponent(reportText)}`, '_blank', 'noopener,noreferrer');
             });
         }
 
@@ -1229,7 +1259,7 @@
             const shareText = `🛡️ SafeRide Mobility Live Trip:\n\n` +
                 `🚖 ${driverName} (${rideId})\n` +
                 `📍 Live GPS: https://maps.google.com/?q=${currentLat},${currentLng}`;
-            window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+            window.open(`https://wa.me/27645368310?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
         }
 
         function initSatelliteMap() {
@@ -1280,7 +1310,7 @@
 
         function startLiveGPSNavigation() {
             checkDriverSubscription(() => {
-                window.open(`https://www.google.com/maps/dir/?api=1&destination=${currentLat},${currentLng}`, '_blank');
+                window.open(`https://www.google.com/maps/dir/?api=1&destination=${currentLat},${currentLng}`, '_blank', 'noopener,noreferrer');
             });
         }
 
@@ -1559,110 +1589,110 @@
             }
         }
 
-      async function initScanner() {
-    const resultEl = document.getElementById('scanner-result');
-    const readerEl = document.getElementById('qr-reader');
+        async function initScanner() {
+            const resultEl = document.getElementById('scanner-result');
+            const readerEl = document.getElementById('qr-reader');
 
-    if (typeof Html5Qrcode === 'undefined') {
-        if (resultEl) {
-            resultEl.innerText = '⚠️ QR scanner library failed to load. Check internet connection.';
-        }
-        return;
-    }
-
-    if (!readerEl) {
-        console.error('QR scanner container (#qr-reader) not found in DOM.');
-        if (resultEl) {
-            resultEl.innerText = '⚠️ QR scanner element missing on this page.';
-        }
-        return;
-    }
-
-    if (readerEl.offsetParent === null) {
-        if (resultEl) {
-            resultEl.innerText = '⚠️ Open the Passengers QR section first so the camera box is visible.';
-        }
-        return;
-    }
-
-    if (isCameraBusy) return;
-    isCameraBusy = true;
-
-    try {
-        releaseLiveCameraStream();
-        await stopScanner();
-
-        if (!html5QrCode) {
-            html5QrCode = new Html5Qrcode('qr-reader');
-        }
-
-        if (resultEl) {
-            resultEl.innerText = 'Starting camera...';
-        }
-
-        const onScanSuccess = (text) => {
-            if (resultEl) {
-                resultEl.innerText = `✅ Verified: ${text}`;
-            }
-            try {
-                const parsed = new URL(text);
-                const driverName = parsed.searchParams.get('driver') || parsed.searchParams.get('name');
-                const driverId = parsed.searchParams.get('id') || parsed.searchParams.get('driverId');
-                const plate = parsed.searchParams.get('plate');
-                const vehicle = parsed.searchParams.get('vehicle');
-                const phone = parsed.searchParams.get('phone');
-                if (driverName || driverId || plate || vehicle || phone) {
-                    setScannedRideContext({ name: driverName, driverId, plate, vehicle, phone });
+            if (typeof Html5Qrcode === 'undefined') {
+                if (resultEl) {
+                    resultEl.innerText = '⚠️ QR scanner library failed to load. Check internet connection.';
                 }
-            } catch (_) {}
-
-            if (text.includes('saferidemobility.co.za')) {
-                window.location.href = text;
+                return;
             }
-        };
-        const qrConfig = { fps: 15, qrbox: { width: 220, height: 220 } };
 
-        try {
-            await html5QrCode.start(
-                { facingMode: { exact: 'environment' } },
-                qrConfig,
-                onScanSuccess,
-                () => {}
-            );
-        } catch (_) {
+            if (!readerEl) {
+                console.error('QR scanner container (#qr-reader) not found in DOM.');
+                if (resultEl) {
+                    resultEl.innerText = '⚠️ QR scanner element missing on this page.';
+                }
+                return;
+            }
+
+            if (readerEl.offsetParent === null) {
+                if (resultEl) {
+                    resultEl.innerText = '⚠️ Open the Passengers QR section first so the camera box is visible.';
+                }
+                return;
+            }
+
+            if (isCameraBusy) return;
+            isCameraBusy = true;
+
             try {
-                await html5QrCode.start(
-                    { facingMode: 'environment' },
-                    qrConfig,
-                    onScanSuccess,
-                    () => {}
-                );
-            } catch (err) {
-                if (typeof Html5Qrcode.getCameras === 'function') {
-                    const cameras = await Html5Qrcode.getCameras();
-                    if (cameras && cameras.length > 0) {
-                        const preferredCam =
-                            cameras.find((c) => /back|rear|environment/i.test(c.label)) || cameras[0];
-                        await html5QrCode.start(preferredCam.id, qrConfig, onScanSuccess, () => {});
-                    } else if (resultEl) {
-                        resultEl.innerText = '⚠️ No camera found on this device.';
+                releaseLiveCameraStream();
+                await stopScanner();
+
+                if (!html5QrCode) {
+                    html5QrCode = new Html5Qrcode('qr-reader');
+                }
+
+                if (resultEl) {
+                    resultEl.innerText = 'Starting camera...';
+                }
+
+                const onScanSuccess = (text) => {
+                    if (resultEl) {
+                        resultEl.innerText = `✅ Verified: ${text}`;
                     }
-                } else {
-                    throw err;
+                    try {
+                        const parsed = new URL(text);
+                        const driverName = parsed.searchParams.get('driver') || parsed.searchParams.get('name');
+                        const driverId = parsed.searchParams.get('id') || parsed.searchParams.get('driverId');
+                        const plate = parsed.searchParams.get('plate');
+                        const vehicle = parsed.searchParams.get('vehicle');
+                        const phone = parsed.searchParams.get('phone');
+                        if (driverName || driverId || plate || vehicle || phone) {
+                            setScannedRideContext({ name: driverName, driverId, plate, vehicle, phone });
+                        }
+                    } catch (_) {}
+
+                    if (text.includes('saferidemobility.co.za')) {
+                        window.location.href = text;
+                    }
+                };
+                const qrConfig = { fps: 15, qrbox: { width: 220, height: 220 } };
+
+                try {
+                    await html5QrCode.start(
+                        { facingMode: { exact: 'environment' } },
+                        qrConfig,
+                        onScanSuccess,
+                        () => {}
+                    );
+                } catch (_) {
+                    try {
+                        await html5QrCode.start(
+                            { facingMode: 'environment' },
+                            qrConfig,
+                            onScanSuccess,
+                            () => {}
+                        );
+                    } catch (err) {
+                        if (typeof Html5Qrcode.getCameras === 'function') {
+                            const cameras = await Html5Qrcode.getCameras();
+                            if (cameras && cameras.length > 0) {
+                                const preferredCam =
+                                    cameras.find((c) => /back|rear|environment/i.test(c.label)) || cameras[0];
+                                await html5QrCode.start(preferredCam.id, qrConfig, onScanSuccess, () => {});
+                            } else if (resultEl) {
+                                resultEl.innerText = '⚠️ No camera found on this device.';
+                            }
+                        } else {
+                            throw err;
+                        }
+                    }
                 }
+            } catch (err) {
+                console.error('QR camera error:', err);
+                const errName = err && err.name ? `${err.name}: ` : '';
+                const errMsg = err && err.message ? err.message : (err || 'Camera blocked or unavailable');
+                if (resultEl) {
+                    resultEl.innerText = `⚠️ ${errName}${errMsg}`;
+                }
+            } finally {
+                isCameraBusy = false;
             }
         }
-    } catch (err) {
-        console.error('QR camera error:', err);
-        const errName = err && err.name ? `${err.name}: ` : '';
-        const errMsg = err && err.message ? err.message : (err || 'Camera blocked or unavailable');
-        if (resultEl) {
-            resultEl.innerText = `⚠️ ${errName}${errMsg}`;
-        }
-    } finally {
-        isCameraBusy = false;
-    }
-}
 
         async function stopScanner() {
             if (!html5QrCode) return;
@@ -1798,4 +1828,4 @@
         }
     </script>
 </body>
-</html>
+</html>s
